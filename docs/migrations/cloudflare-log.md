@@ -11,9 +11,9 @@
 | --- | --- | --- |
 | Deployed baseline and dependency inventory | in progress | Running VPS image and Cloudflare DNS verified on 2026-12-25. Match deployed source and inventory Atlas and shared R2. |
 | Fresh Quickstart scaffold and smoke test | verified | CLI 3.97.0 and corrected OpenNext scaffold passed the local workerd and R2 smoke test. |
-| Site code port and D1 schema | pending | Port the verified VPS snapshot. |
-| Data and media import rehearsal | pending | Verify IDs, relationships, content, account handling and R2 objects. |
-| Pre-cutover parity and integration checks | pending | Verify services, pages, media, admin and alias behavior. |
+| Site code port and D1 schema | verified | Port builds, types and import map regenerate, and baseline schema applies to empty workerd D1. |
+| Data and media import rehearsal | in progress | Redacted local restore and R2 byte checks passed. Hosted rehearsal and full backup remain open. |
+| Pre-cutover parity and integration checks | in progress | Local HTTP, authorization, legacy login and media checks passed. Hosted CMS and rollback verification remain open. |
 | Cutover and rollback rehearsal | pending | Verify recovery and reconciliation of writes. |
 | Production cutover and monitoring | pending | Pre-cutover checks must pass. |
 
@@ -35,3 +35,12 @@
 - Media follow-up found 109 objects in the source site's R2 prefix (40,344,772 bytes). All 109 also returned HTTP 200 on the live site. The remaining 50 CMS-linked files (8 originals and 42 variants) returned HTTP 403 at the recorded URLs. The current release and container have no local media files. Similar filenames exist under other sites' prefixes and cannot establish ownership or byte equivalence. Media parity remains open pending a safe source mapping and local replay of the existing failures.
 - The single form has two configured notifications. Confirm the live delivery behavior and preserve submission storage using isolated fixtures.
 
+
+## Site port and local rehearsal
+
+- Ported the verified VPS snapshot with text IDs, JSON block layouts, the D1 adapter and R2 binding. Preserved existing frontend paths, CMS roles and access checks, and used the pilot's Cloudflare Images adapter for editing and image variants. Public page rendering reads from D1 at request time so OpenNext builds without CMS data. The port fixes the existing search results error by selecting the document relationship and handling unavailable relationships.
+- Verified Payload and Wrangler type generation, the admin import map, `tsc --noEmit`, and migration `20261225_054703_electrical_initial` on empty local D1. Wrangler dry run on the initial site build reported 4,477.80 KiB compressed and 170 assets. Bundle warnings came from dependencies.
+- The snapshot collected on 2026-12-25 used one Atlas snapshot session and redacted CMS login credentials, form submission values, configured email destinations, and preference values. Private snapshot SHA-256: `e8b5ea03cb7adaf725acf178a144b36ff18af94c53e0c95c0c22e1af6bebd28`. The import preserved source IDs and matched counts for 4 pages, 9 services, 24 media rows, 9 search rows, all 129 revisions, 23 preferences and both redacted form submissions. `PRAGMA foreign_key_check` was empty. The importer refuses a partial destination and was rerun against a fresh isolated D1 instance after an initial missing category-title constraint.
+- Local packaged Worker returned HTTP 200 for home, services, admin, sitemaps and robots. Anonymous user and form submission reads returned 403. A disposable account in the old Payload format signed in and issued a session with the imported account ID.
+- Locally verified 109 site media objects after copying from the live public URLs. The copy matches the CMS size and content type and verifies the destination SHA-256 against the downloaded bytes. Report SHA-256: `34b38ecf0e051728ecdd7a6fc40b8bf57a13ffd872cc597c032df59b98dbb664`. The public endpoint served a migrated JPEG. The prior 50 unavailable URLs still lack a verified backup. The production copy must use the source R2 API so custom object metadata is retained.
+- Zero Trust rehearsal application `da70f454-4efb-437b-a0c5-3d0be2055040` on `wit-electrical-rehearsal.wit-link-worker.workers.dev` uses the same single-operator allowlist as the WIT Consultancy candidate. The temporary D1 database is `8d45713a-25a7-4fc0-8eba-a709e0758e5d` and temporary bucket is `wit-electrical-rehearsal` in WEUR. Delete these isolated resources after hosted evidence is collected and they are no longer needed for verification.

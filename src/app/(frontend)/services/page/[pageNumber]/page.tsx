@@ -1,0 +1,72 @@
+import type { Metadata } from 'next/types'
+
+import { CollectionArchive } from '@/components/CollectionArchive'
+import { PageRange } from '@/components/PageRange'
+import { Pagination } from '@/components/Pagination'
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
+import React from 'react'
+import PageClient from './page.client'
+import { notFound } from 'next/navigation'
+
+export const dynamic = 'force-dynamic'
+
+type Args = {
+  params: Promise<{
+    pageNumber: string
+  }>
+}
+
+export default async function Page({ params: paramsPromise }: Args) {
+  const { pageNumber } = await paramsPromise
+  const payload = await getPayload({ config: configPromise })
+
+  const sanitizedPageNumber = Number(pageNumber)
+
+  if (!Number.isInteger(sanitizedPageNumber)) notFound()
+
+  const services = await payload.find({
+    collection: 'services',
+    depth: 1,
+    limit: 12,
+    page: sanitizedPageNumber,
+    overrideAccess: false,
+  })
+
+  return (
+    <div className="pt-24 pb-24 bg-blue-50">
+      <PageClient />
+      <div className="container mb-16">
+        <div className="prose dark:prose-invert max-w-none">
+          <h1>Our Services</h1>
+          <p className="text-lg">Explore our range of professional electrical services.</p>
+        </div>
+      </div>
+
+      <div className="container mb-8">
+        <PageRange
+          collection="services"
+          currentPage={services.page}
+          limit={12}
+          totalDocs={services.totalDocs}
+        />
+      </div>
+
+      <CollectionArchive docs={services.docs} relationTo="services" />
+
+      <div className="container">
+        {services?.page && services?.totalPages > 1 && (
+          <Pagination page={services.page} totalPages={services.totalPages} />
+        )}
+      </div>
+    </div>
+  )
+}
+
+export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
+  const { pageNumber } = await paramsPromise
+  return {
+    title: `Wit Electrical Services Page ${pageNumber || ''}`,
+  }
+}
+

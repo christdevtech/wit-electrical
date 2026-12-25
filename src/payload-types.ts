@@ -67,35 +67,71 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    pages: Page;
+    posts: Post;
+    services: Service;
     media: Media;
+    categories: Category;
+    users: User;
+    staff: Staff;
+    partnerships: Partnership;
+    redirects: Redirect;
+    forms: Form;
+    'form-submissions': FormSubmission;
+    search: Search;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    staff: StaffSelect<false> | StaffSelect<true>;
+    partnerships: PartnershipsSelect<false> | PartnershipsSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    forms: FormsSelect<false> | FormsSelect<true>;
+    'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: number;
+    defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    header: Header;
+    footer: Footer;
+    'archive-hero': ArchiveHero;
+  };
+  globalsSelect: {
+    header: HeaderSelect<false> | HeaderSelect<true>;
+    footer: FooterSelect<false> | FooterSelect<true>;
+    'archive-hero': ArchiveHeroSelect<false> | ArchiveHeroSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      schedulePublish: TaskSchedulePublish;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -119,10 +155,626 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: string;
+  title: string;
+  hero: {
+    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
+    richText?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    links?:
+      | {
+          link: {
+            type?: ('reference' | 'custom') | null;
+            newTab?: boolean | null;
+            reference?:
+              | ({
+                  relationTo: 'pages';
+                  value: string | Page;
+                } | null)
+              | ({
+                  relationTo: 'posts';
+                  value: string | Post;
+                } | null)
+              | ({
+                  relationTo: 'services';
+                  value: string | Service;
+                } | null);
+            url?: string | null;
+            label: string;
+            /**
+             * Choose how the link should be rendered.
+             */
+            appearance?: ('default' | 'outline') | null;
+            /**
+             * Choose an icon to display with the link.
+             */
+            icon?:
+              | (
+                  | ''
+                  | 'Activity'
+                  | 'Airplay'
+                  | 'AlarmClock'
+                  | 'AlertCircle'
+                  | 'AlertOctagon'
+                  | 'AlertTriangle'
+                  | 'AlignCenter'
+                  | 'AlignJustify'
+                  | 'AlignLeft'
+                  | 'AlignRight'
+                  | 'Anchor'
+                  | 'Aperture'
+                  | 'Archive'
+                  | 'ArrowBigDown'
+                  | 'ArrowBigLeft'
+                  | 'ArrowBigRight'
+                  | 'ArrowBigUp'
+                  | 'ArrowDown'
+                  | 'ArrowLeft'
+                  | 'ArrowRight'
+                  | 'ArrowUp'
+                  | 'Asterisk'
+                  | 'AtSign'
+                  | 'Award'
+                  | 'Baby'
+                  | 'BadgeCheck'
+                  | 'Badge'
+                  | 'Banknote'
+                  | 'BarChart'
+                  | 'BatteryCharging'
+                  | 'BatteryFull'
+                  | 'BatteryLow'
+                  | 'BatteryMedium'
+                  | 'Battery'
+                  | 'Bell'
+                  | 'Bike'
+                  | 'Binary'
+                  | 'Bluetooth'
+                  | 'Bold'
+                  | 'BookOpen'
+                  | 'Book'
+                  | 'Bookmark'
+                  | 'Box'
+                  | 'Briefcase'
+                  | 'Brush'
+                  | 'Bug'
+                  | 'Building'
+                  | 'Bus'
+                  | 'Cable'
+                  | 'Calendar'
+                  | 'Camera'
+                  | 'Car'
+                  | 'Check'
+                  | 'CheckCircle'
+                  | 'ChevronDown'
+                  | 'ChevronLeft'
+                  | 'ChevronRight'
+                  | 'ChevronUp'
+                  | 'ChevronsUpDown'
+                  | 'CircuitBoard'
+                  | 'Clipboard'
+                  | 'Clock'
+                  | 'Cloud'
+                  | 'Code'
+                  | 'Coffee'
+                  | 'Cog'
+                  | 'Columns'
+                  | 'Command'
+                  | 'Compass'
+                  | 'Computer'
+                  | 'Contact'
+                  | 'Contrast'
+                  | 'Cookie'
+                  | 'Copy'
+                  | 'Cpu'
+                  | 'CreditCard'
+                  | 'Crop'
+                  | 'Crosshair'
+                  | 'Database'
+                  | 'Delete'
+                  | 'Disc'
+                  | 'DollarSign'
+                  | 'Download'
+                  | 'DownloadCloud'
+                  | 'Droplet'
+                  | 'Edit'
+                  | 'Euro'
+                  | 'Eye'
+                  | 'EyeOff'
+                  | 'Factory'
+                  | 'Fan'
+                  | 'FastForward'
+                  | 'Feather'
+                  | 'File'
+                  | 'Filter'
+                  | 'Fingerprint'
+                  | 'Flag'
+                  | 'Flame'
+                  | 'Flashlight'
+                  | 'Folder'
+                  | 'FormInput'
+                  | 'Forward'
+                  | 'Frame'
+                  | 'Framer'
+                  | 'Frown'
+                  | 'Fuel'
+                  | 'FunctionSquare'
+                  | 'Gamepad'
+                  | 'Gauge'
+                  | 'Gavel'
+                  | 'Gem'
+                  | 'Ghost'
+                  | 'Gift'
+                  | 'GitBranch'
+                  | 'GitCommit'
+                  | 'GitMerge'
+                  | 'GitPullRequest'
+                  | 'Globe'
+                  | 'Grid'
+                  | 'GripHorizontal'
+                  | 'GripVertical'
+                  | 'Hammer'
+                  | 'Hand'
+                  | 'HandMetal'
+                  | 'HardDrive'
+                  | 'HardHat'
+                  | 'Hash'
+                  | 'Haze'
+                  | 'Headphones'
+                  | 'Heart'
+                  | 'HelpCircle'
+                  | 'Hexagon'
+                  | 'Highlighter'
+                  | 'History'
+                  | 'Home'
+                  | 'Hourglass'
+                  | 'Image'
+                  | 'Inbox'
+                  | 'Infinity'
+                  | 'Info'
+                  | 'Italic'
+                  | 'Key'
+                  | 'Laptop'
+                  | 'Layers'
+                  | 'Layout'
+                  | 'Library'
+                  | 'LifeBuoy'
+                  | 'Lightbulb'
+                  | 'Link'
+                  | 'List'
+                  | 'Loader'
+                  | 'Locate'
+                  | 'Lock'
+                  | 'LogIn'
+                  | 'LogOut'
+                  | 'Mail'
+                  | 'Map'
+                  | 'MapPin'
+                  | 'Martini'
+                  | 'Maximize'
+                  | 'Medal'
+                  | 'Megaphone'
+                  | 'Meh'
+                  | 'Menu'
+                  | 'MessageCircle'
+                  | 'MessageSquare'
+                  | 'Mic'
+                  | 'Minimize'
+                  | 'Minus'
+                  | 'Monitor'
+                  | 'Moon'
+                  | 'MoreHorizontal'
+                  | 'MoreVertical'
+                  | 'Mountain'
+                  | 'MousePointer'
+                  | 'Move'
+                  | 'Music'
+                  | 'Navigation'
+                  | 'Network'
+                  | 'Octagon'
+                  | 'Option'
+                  | 'Package'
+                  | 'Palette'
+                  | 'Paperclip'
+                  | 'ParkingCircle'
+                  | 'Pause'
+                  | 'PenTool'
+                  | 'Pencil'
+                  | 'Percent'
+                  | 'Phone'
+                  | 'PhoneCall'
+                  | 'PieChart'
+                  | 'PiggyBank'
+                  | 'Pilcrow'
+                  | 'Pin'
+                  | 'Pipette'
+                  | 'Plane'
+                  | 'Play'
+                  | 'Plug'
+                  | 'PlugZap'
+                  | 'Plus'
+                  | 'Pocket'
+                  | 'Podcast'
+                  | 'PoundSterling'
+                  | 'Power'
+                  | 'PowerOff'
+                  | 'Printer'
+                  | 'Puzzle'
+                  | 'QrCode'
+                  | 'Quote'
+                  | 'Radio'
+                  | 'RadioReceiver'
+                  | 'RadioTower'
+                  | 'Redo'
+                  | 'RefreshCcw'
+                  | 'RefreshCw'
+                  | 'Regex'
+                  | 'Repeat'
+                  | 'Reply'
+                  | 'Rewind'
+                  | 'RotateCcw'
+                  | 'RotateCw'
+                  | 'Rss'
+                  | 'Ruler'
+                  | 'RussianRuble'
+                  | 'Save'
+                  | 'Scale'
+                  | 'Scan'
+                  | 'School'
+                  | 'Scissors'
+                  | 'ScreenShare'
+                  | 'Scroll'
+                  | 'Search'
+                  | 'Send'
+                  | 'SeparatorHorizontal'
+                  | 'SeparatorVertical'
+                  | 'Server'
+                  | 'Settings'
+                  | 'Share'
+                  | 'Shield'
+                  | 'Shirt'
+                  | 'ShoppingBag'
+                  | 'ShoppingCart'
+                  | 'Shovel'
+                  | 'ShowerHead'
+                  | 'Shrink'
+                  | 'Shrub'
+                  | 'Shuffle'
+                  | 'Sidebar'
+                  | 'SkipBack'
+                  | 'SkipForward'
+                  | 'Skull'
+                  | 'Sliders'
+                  | 'Smartphone'
+                  | 'Smile'
+                  | 'Snowflake'
+                  | 'SortAsc'
+                  | 'SortDesc'
+                  | 'Sparkles'
+                  | 'Speaker'
+                  | 'Square'
+                  | 'Star'
+                  | 'Sticker'
+                  | 'StickyNote'
+                  | 'StopCircle'
+                  | 'Strikethrough'
+                  | 'Sun'
+                  | 'Sunrise'
+                  | 'Sunset'
+                  | 'Superscript'
+                  | 'SwissFranc'
+                  | 'SwitchCamera'
+                  | 'Sword'
+                  | 'Swords'
+                  | 'Table'
+                  | 'Tablet'
+                  | 'Tag'
+                  | 'Target'
+                  | 'Tent'
+                  | 'Terminal'
+                  | 'TextCursor'
+                  | 'TextCursorInput'
+                  | 'ThumbsDown'
+                  | 'ThumbsUp'
+                  | 'Ticket'
+                  | 'Timer'
+                  | 'TimerOff'
+                  | 'TimerReset'
+                  | 'ToggleLeft'
+                  | 'ToggleRight'
+                  | 'Tornado'
+                  | 'ToyBrick'
+                  | 'Train'
+                  | 'Trash'
+                  | 'TreeDeciduous'
+                  | 'TreePine'
+                  | 'Trello'
+                  | 'TrendingDown'
+                  | 'TrendingUp'
+                  | 'Trophy'
+                  | 'Truck'
+                  | 'Tv'
+                  | 'Twitch'
+                  | 'Twitter'
+                  | 'Type'
+                  | 'Underline'
+                  | 'Undo'
+                  | 'Unlink'
+                  | 'Unlock'
+                  | 'Upload'
+                  | 'UploadCloud'
+                  | 'Usb'
+                  | 'User'
+                  | 'UserCheck'
+                  | 'UserMinus'
+                  | 'UserPlus'
+                  | 'UserX'
+                  | 'Users'
+                  | 'Utensils'
+                  | 'Variable'
+                  | 'Video'
+                  | 'VideoOff'
+                  | 'View'
+                  | 'Voicemail'
+                  | 'Volume'
+                  | 'Volume1'
+                  | 'Volume2'
+                  | 'VolumeX'
+                  | 'Wallet'
+                  | 'Wand'
+                  | 'Watch'
+                  | 'Webcam'
+                  | 'Wifi'
+                  | 'WifiOff'
+                  | 'Wind'
+                  | 'WrapText'
+                  | 'Wrench'
+                  | 'X'
+                  | 'XCircle'
+                  | 'XOctagon'
+                  | 'XSquare'
+                  | 'Zap'
+                  | 'ZapOff'
+                  | 'ZoomIn'
+                  | 'ZoomOut'
+                )
+              | null;
+            /**
+             * Choose where to place the icon.
+             */
+            iconPlacement?: ('left' | 'right') | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    media?: (string | null) | Media;
+  };
+  layout: (
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | ArchiveBlock
+    | FormBlock
+    | SwiperWithSideTextBlock
+    | TestimonialsBlock
+    | AboutSummaryBlock
+    | GridBlock
+    | MissionVisionBlock
+    | ContactBlock
+    | ServiceCardBlock
+    | LogoShowcaseBlock
+    | StaffShowcaseBlock
+    | FounderNoteBlock
+    | KineticHeroBlock
+    | TechServiceCardsBlock
+    | FeaturesChecklistBlock
+    | EmergencyPulseBlock
+    | KineticTestimonialsBlock
+    | KineticFAQBlock
+    | ServicePlansBlock
+    | ProcessStepsBlock
+    | KineticCTABlock
+    | CompanyStatsBlock
+  )[];
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: string;
+  title: string;
+  heroImage?: (string | null) | Media;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  relatedPosts?: (string | Post)[] | null;
+  categories?: (string | Category)[] | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  authors?: (string | User)[] | null;
+  populatedAuthors?:
+    | {
+        id?: string | null;
+        name?: string | null;
+      }[]
+    | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: string;
+  alt?: string | null;
+  caption?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    square?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    small?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    xlarge?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  title: string;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  parent?: (string | null) | Category;
+  breadcrumbs?:
+    | {
+        doc?: (string | null) | Category;
+        url?: string | null;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: number;
+  id: string;
+  name?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -145,28 +797,5575 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "services".
  */
-export interface Media {
-  id: number;
-  alt: string;
-  _objectKey?: string | null;
+export interface Service {
+  id: string;
+  title: string;
+  heroImage?: (string | null) | Media;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  relatedServices?: (string | Service)[] | null;
+  categories?: (string | Category)[] | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock".
+ */
+export interface CallToActionBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  richText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  inlineBlock?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock".
+ */
+export interface ContentBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  columns?:
+    | {
+        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock".
+ */
+export interface MediaBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  media: string | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'mediaBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveBlock".
+ */
+export interface ArchiveBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  populateBy?: ('collection' | 'selection') | null;
+  relationTo?: 'posts' | null;
+  categories?: (string | Category)[] | null;
+  limit?: number | null;
+  selectedDocs?:
+    | {
+        relationTo: 'posts';
+        value: string | Post;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'archive';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormBlock".
+ */
+export interface FormBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  form: string | Form;
+  layout?: ('default' | 'splitSidebar') | null;
+  sidebarTitle?: string | null;
+  sidebarDescription?: string | null;
+  sidebarContacts?:
+    | {
+        icon?: 'Activity' | null;
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  enableIntro?: boolean | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'formBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forms".
+ */
+export interface Form {
+  id: string;
+  title: string;
+  fields?:
+    | (
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            defaultValue?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'checkbox';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'country';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'email';
+          }
+        | {
+            message?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'message';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'number';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            placeholder?: string | null;
+            options?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'select';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'state';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
+          }
+        | {
+            name: string;
+            label?: string | null;
+            width?: number | null;
+            defaultValue?: string | null;
+            required?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'textarea';
+          }
+      )[]
+    | null;
+  submitButtonLabel?: string | null;
+  confirmationType?: ('message' | 'redirect') | null;
+  confirmationMessage?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  redirect?: {
+    url: string;
+  };
+  emails?:
+    | {
+        emailTo?: string | null;
+        cc?: string | null;
+        bcc?: string | null;
+        replyTo?: string | null;
+        emailFrom?: string | null;
+        subject: string;
+        message?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SwiperWithSideTextBlock".
+ */
+export interface SwiperWithSideTextBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  slides?:
+    | {
+        image: string | Media;
+        description: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        buttons?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: string | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: string | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'services';
+                      value: string | Service;
+                    } | null);
+                url?: string | null;
+                label: string;
+                /**
+                 * Choose how the link should be rendered.
+                 */
+                appearance?: ('default' | 'outline') | null;
+                /**
+                 * Choose an icon to display with the link.
+                 */
+                icon?:
+                  | (
+                      | ''
+                      | 'Activity'
+                      | 'Airplay'
+                      | 'AlarmClock'
+                      | 'AlertCircle'
+                      | 'AlertOctagon'
+                      | 'AlertTriangle'
+                      | 'AlignCenter'
+                      | 'AlignJustify'
+                      | 'AlignLeft'
+                      | 'AlignRight'
+                      | 'Anchor'
+                      | 'Aperture'
+                      | 'Archive'
+                      | 'ArrowBigDown'
+                      | 'ArrowBigLeft'
+                      | 'ArrowBigRight'
+                      | 'ArrowBigUp'
+                      | 'ArrowDown'
+                      | 'ArrowLeft'
+                      | 'ArrowRight'
+                      | 'ArrowUp'
+                      | 'Asterisk'
+                      | 'AtSign'
+                      | 'Award'
+                      | 'Baby'
+                      | 'BadgeCheck'
+                      | 'Badge'
+                      | 'Banknote'
+                      | 'BarChart'
+                      | 'BatteryCharging'
+                      | 'BatteryFull'
+                      | 'BatteryLow'
+                      | 'BatteryMedium'
+                      | 'Battery'
+                      | 'Bell'
+                      | 'Bike'
+                      | 'Binary'
+                      | 'Bluetooth'
+                      | 'Bold'
+                      | 'BookOpen'
+                      | 'Book'
+                      | 'Bookmark'
+                      | 'Box'
+                      | 'Briefcase'
+                      | 'Brush'
+                      | 'Bug'
+                      | 'Building'
+                      | 'Bus'
+                      | 'Cable'
+                      | 'Calendar'
+                      | 'Camera'
+                      | 'Car'
+                      | 'Check'
+                      | 'CheckCircle'
+                      | 'ChevronDown'
+                      | 'ChevronLeft'
+                      | 'ChevronRight'
+                      | 'ChevronUp'
+                      | 'ChevronsUpDown'
+                      | 'CircuitBoard'
+                      | 'Clipboard'
+                      | 'Clock'
+                      | 'Cloud'
+                      | 'Code'
+                      | 'Coffee'
+                      | 'Cog'
+                      | 'Columns'
+                      | 'Command'
+                      | 'Compass'
+                      | 'Computer'
+                      | 'Contact'
+                      | 'Contrast'
+                      | 'Cookie'
+                      | 'Copy'
+                      | 'Cpu'
+                      | 'CreditCard'
+                      | 'Crop'
+                      | 'Crosshair'
+                      | 'Database'
+                      | 'Delete'
+                      | 'Disc'
+                      | 'DollarSign'
+                      | 'Download'
+                      | 'DownloadCloud'
+                      | 'Droplet'
+                      | 'Edit'
+                      | 'Euro'
+                      | 'Eye'
+                      | 'EyeOff'
+                      | 'Factory'
+                      | 'Fan'
+                      | 'FastForward'
+                      | 'Feather'
+                      | 'File'
+                      | 'Filter'
+                      | 'Fingerprint'
+                      | 'Flag'
+                      | 'Flame'
+                      | 'Flashlight'
+                      | 'Folder'
+                      | 'FormInput'
+                      | 'Forward'
+                      | 'Frame'
+                      | 'Framer'
+                      | 'Frown'
+                      | 'Fuel'
+                      | 'FunctionSquare'
+                      | 'Gamepad'
+                      | 'Gauge'
+                      | 'Gavel'
+                      | 'Gem'
+                      | 'Ghost'
+                      | 'Gift'
+                      | 'GitBranch'
+                      | 'GitCommit'
+                      | 'GitMerge'
+                      | 'GitPullRequest'
+                      | 'Globe'
+                      | 'Grid'
+                      | 'GripHorizontal'
+                      | 'GripVertical'
+                      | 'Hammer'
+                      | 'Hand'
+                      | 'HandMetal'
+                      | 'HardDrive'
+                      | 'HardHat'
+                      | 'Hash'
+                      | 'Haze'
+                      | 'Headphones'
+                      | 'Heart'
+                      | 'HelpCircle'
+                      | 'Hexagon'
+                      | 'Highlighter'
+                      | 'History'
+                      | 'Home'
+                      | 'Hourglass'
+                      | 'Image'
+                      | 'Inbox'
+                      | 'Infinity'
+                      | 'Info'
+                      | 'Italic'
+                      | 'Key'
+                      | 'Laptop'
+                      | 'Layers'
+                      | 'Layout'
+                      | 'Library'
+                      | 'LifeBuoy'
+                      | 'Lightbulb'
+                      | 'Link'
+                      | 'List'
+                      | 'Loader'
+                      | 'Locate'
+                      | 'Lock'
+                      | 'LogIn'
+                      | 'LogOut'
+                      | 'Mail'
+                      | 'Map'
+                      | 'MapPin'
+                      | 'Martini'
+                      | 'Maximize'
+                      | 'Medal'
+                      | 'Megaphone'
+                      | 'Meh'
+                      | 'Menu'
+                      | 'MessageCircle'
+                      | 'MessageSquare'
+                      | 'Mic'
+                      | 'Minimize'
+                      | 'Minus'
+                      | 'Monitor'
+                      | 'Moon'
+                      | 'MoreHorizontal'
+                      | 'MoreVertical'
+                      | 'Mountain'
+                      | 'MousePointer'
+                      | 'Move'
+                      | 'Music'
+                      | 'Navigation'
+                      | 'Network'
+                      | 'Octagon'
+                      | 'Option'
+                      | 'Package'
+                      | 'Palette'
+                      | 'Paperclip'
+                      | 'ParkingCircle'
+                      | 'Pause'
+                      | 'PenTool'
+                      | 'Pencil'
+                      | 'Percent'
+                      | 'Phone'
+                      | 'PhoneCall'
+                      | 'PieChart'
+                      | 'PiggyBank'
+                      | 'Pilcrow'
+                      | 'Pin'
+                      | 'Pipette'
+                      | 'Plane'
+                      | 'Play'
+                      | 'Plug'
+                      | 'PlugZap'
+                      | 'Plus'
+                      | 'Pocket'
+                      | 'Podcast'
+                      | 'PoundSterling'
+                      | 'Power'
+                      | 'PowerOff'
+                      | 'Printer'
+                      | 'Puzzle'
+                      | 'QrCode'
+                      | 'Quote'
+                      | 'Radio'
+                      | 'RadioReceiver'
+                      | 'RadioTower'
+                      | 'Redo'
+                      | 'RefreshCcw'
+                      | 'RefreshCw'
+                      | 'Regex'
+                      | 'Repeat'
+                      | 'Reply'
+                      | 'Rewind'
+                      | 'RotateCcw'
+                      | 'RotateCw'
+                      | 'Rss'
+                      | 'Ruler'
+                      | 'RussianRuble'
+                      | 'Save'
+                      | 'Scale'
+                      | 'Scan'
+                      | 'School'
+                      | 'Scissors'
+                      | 'ScreenShare'
+                      | 'Scroll'
+                      | 'Search'
+                      | 'Send'
+                      | 'SeparatorHorizontal'
+                      | 'SeparatorVertical'
+                      | 'Server'
+                      | 'Settings'
+                      | 'Share'
+                      | 'Shield'
+                      | 'Shirt'
+                      | 'ShoppingBag'
+                      | 'ShoppingCart'
+                      | 'Shovel'
+                      | 'ShowerHead'
+                      | 'Shrink'
+                      | 'Shrub'
+                      | 'Shuffle'
+                      | 'Sidebar'
+                      | 'SkipBack'
+                      | 'SkipForward'
+                      | 'Skull'
+                      | 'Sliders'
+                      | 'Smartphone'
+                      | 'Smile'
+                      | 'Snowflake'
+                      | 'SortAsc'
+                      | 'SortDesc'
+                      | 'Sparkles'
+                      | 'Speaker'
+                      | 'Square'
+                      | 'Star'
+                      | 'Sticker'
+                      | 'StickyNote'
+                      | 'StopCircle'
+                      | 'Strikethrough'
+                      | 'Sun'
+                      | 'Sunrise'
+                      | 'Sunset'
+                      | 'Superscript'
+                      | 'SwissFranc'
+                      | 'SwitchCamera'
+                      | 'Sword'
+                      | 'Swords'
+                      | 'Table'
+                      | 'Tablet'
+                      | 'Tag'
+                      | 'Target'
+                      | 'Tent'
+                      | 'Terminal'
+                      | 'TextCursor'
+                      | 'TextCursorInput'
+                      | 'ThumbsDown'
+                      | 'ThumbsUp'
+                      | 'Ticket'
+                      | 'Timer'
+                      | 'TimerOff'
+                      | 'TimerReset'
+                      | 'ToggleLeft'
+                      | 'ToggleRight'
+                      | 'Tornado'
+                      | 'ToyBrick'
+                      | 'Train'
+                      | 'Trash'
+                      | 'TreeDeciduous'
+                      | 'TreePine'
+                      | 'Trello'
+                      | 'TrendingDown'
+                      | 'TrendingUp'
+                      | 'Trophy'
+                      | 'Truck'
+                      | 'Tv'
+                      | 'Twitch'
+                      | 'Twitter'
+                      | 'Type'
+                      | 'Underline'
+                      | 'Undo'
+                      | 'Unlink'
+                      | 'Unlock'
+                      | 'Upload'
+                      | 'UploadCloud'
+                      | 'Usb'
+                      | 'User'
+                      | 'UserCheck'
+                      | 'UserMinus'
+                      | 'UserPlus'
+                      | 'UserX'
+                      | 'Users'
+                      | 'Utensils'
+                      | 'Variable'
+                      | 'Video'
+                      | 'VideoOff'
+                      | 'View'
+                      | 'Voicemail'
+                      | 'Volume'
+                      | 'Volume1'
+                      | 'Volume2'
+                      | 'VolumeX'
+                      | 'Wallet'
+                      | 'Wand'
+                      | 'Watch'
+                      | 'Webcam'
+                      | 'Wifi'
+                      | 'WifiOff'
+                      | 'Wind'
+                      | 'WrapText'
+                      | 'Wrench'
+                      | 'X'
+                      | 'XCircle'
+                      | 'XOctagon'
+                      | 'XSquare'
+                      | 'Zap'
+                      | 'ZapOff'
+                      | 'ZoomIn'
+                      | 'ZoomOut'
+                    )
+                  | null;
+                /**
+                 * Choose where to place the icon.
+                 */
+                iconPlacement?: ('left' | 'right') | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'swiperWithSideText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsBlock".
+ */
+export interface TestimonialsBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title?: string | null;
+  testimonials?:
+    | {
+        clientName: string;
+        quote: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        image?: (string | null) | Media;
+        rating?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'testimonials';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AboutSummaryBlock".
+ */
+export interface AboutSummaryBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  media?: (string | null) | Media;
+  imagePosition?: ('left' | 'right') | null;
+  enableLink?: boolean | null;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null)
+      | ({
+          relationTo: 'services';
+          value: string | Service;
+        } | null);
+    url?: string | null;
+    label: string;
+    /**
+     * Choose how the link should be rendered.
+     */
+    appearance?: ('default' | 'outline') | null;
+    /**
+     * Choose an icon to display with the link.
+     */
+    icon?:
+      | (
+          | ''
+          | 'Activity'
+          | 'Airplay'
+          | 'AlarmClock'
+          | 'AlertCircle'
+          | 'AlertOctagon'
+          | 'AlertTriangle'
+          | 'AlignCenter'
+          | 'AlignJustify'
+          | 'AlignLeft'
+          | 'AlignRight'
+          | 'Anchor'
+          | 'Aperture'
+          | 'Archive'
+          | 'ArrowBigDown'
+          | 'ArrowBigLeft'
+          | 'ArrowBigRight'
+          | 'ArrowBigUp'
+          | 'ArrowDown'
+          | 'ArrowLeft'
+          | 'ArrowRight'
+          | 'ArrowUp'
+          | 'Asterisk'
+          | 'AtSign'
+          | 'Award'
+          | 'Baby'
+          | 'BadgeCheck'
+          | 'Badge'
+          | 'Banknote'
+          | 'BarChart'
+          | 'BatteryCharging'
+          | 'BatteryFull'
+          | 'BatteryLow'
+          | 'BatteryMedium'
+          | 'Battery'
+          | 'Bell'
+          | 'Bike'
+          | 'Binary'
+          | 'Bluetooth'
+          | 'Bold'
+          | 'BookOpen'
+          | 'Book'
+          | 'Bookmark'
+          | 'Box'
+          | 'Briefcase'
+          | 'Brush'
+          | 'Bug'
+          | 'Building'
+          | 'Bus'
+          | 'Cable'
+          | 'Calendar'
+          | 'Camera'
+          | 'Car'
+          | 'Check'
+          | 'CheckCircle'
+          | 'ChevronDown'
+          | 'ChevronLeft'
+          | 'ChevronRight'
+          | 'ChevronUp'
+          | 'ChevronsUpDown'
+          | 'CircuitBoard'
+          | 'Clipboard'
+          | 'Clock'
+          | 'Cloud'
+          | 'Code'
+          | 'Coffee'
+          | 'Cog'
+          | 'Columns'
+          | 'Command'
+          | 'Compass'
+          | 'Computer'
+          | 'Contact'
+          | 'Contrast'
+          | 'Cookie'
+          | 'Copy'
+          | 'Cpu'
+          | 'CreditCard'
+          | 'Crop'
+          | 'Crosshair'
+          | 'Database'
+          | 'Delete'
+          | 'Disc'
+          | 'DollarSign'
+          | 'Download'
+          | 'DownloadCloud'
+          | 'Droplet'
+          | 'Edit'
+          | 'Euro'
+          | 'Eye'
+          | 'EyeOff'
+          | 'Factory'
+          | 'Fan'
+          | 'FastForward'
+          | 'Feather'
+          | 'File'
+          | 'Filter'
+          | 'Fingerprint'
+          | 'Flag'
+          | 'Flame'
+          | 'Flashlight'
+          | 'Folder'
+          | 'FormInput'
+          | 'Forward'
+          | 'Frame'
+          | 'Framer'
+          | 'Frown'
+          | 'Fuel'
+          | 'FunctionSquare'
+          | 'Gamepad'
+          | 'Gauge'
+          | 'Gavel'
+          | 'Gem'
+          | 'Ghost'
+          | 'Gift'
+          | 'GitBranch'
+          | 'GitCommit'
+          | 'GitMerge'
+          | 'GitPullRequest'
+          | 'Globe'
+          | 'Grid'
+          | 'GripHorizontal'
+          | 'GripVertical'
+          | 'Hammer'
+          | 'Hand'
+          | 'HandMetal'
+          | 'HardDrive'
+          | 'HardHat'
+          | 'Hash'
+          | 'Haze'
+          | 'Headphones'
+          | 'Heart'
+          | 'HelpCircle'
+          | 'Hexagon'
+          | 'Highlighter'
+          | 'History'
+          | 'Home'
+          | 'Hourglass'
+          | 'Image'
+          | 'Inbox'
+          | 'Infinity'
+          | 'Info'
+          | 'Italic'
+          | 'Key'
+          | 'Laptop'
+          | 'Layers'
+          | 'Layout'
+          | 'Library'
+          | 'LifeBuoy'
+          | 'Lightbulb'
+          | 'Link'
+          | 'List'
+          | 'Loader'
+          | 'Locate'
+          | 'Lock'
+          | 'LogIn'
+          | 'LogOut'
+          | 'Mail'
+          | 'Map'
+          | 'MapPin'
+          | 'Martini'
+          | 'Maximize'
+          | 'Medal'
+          | 'Megaphone'
+          | 'Meh'
+          | 'Menu'
+          | 'MessageCircle'
+          | 'MessageSquare'
+          | 'Mic'
+          | 'Minimize'
+          | 'Minus'
+          | 'Monitor'
+          | 'Moon'
+          | 'MoreHorizontal'
+          | 'MoreVertical'
+          | 'Mountain'
+          | 'MousePointer'
+          | 'Move'
+          | 'Music'
+          | 'Navigation'
+          | 'Network'
+          | 'Octagon'
+          | 'Option'
+          | 'Package'
+          | 'Palette'
+          | 'Paperclip'
+          | 'ParkingCircle'
+          | 'Pause'
+          | 'PenTool'
+          | 'Pencil'
+          | 'Percent'
+          | 'Phone'
+          | 'PhoneCall'
+          | 'PieChart'
+          | 'PiggyBank'
+          | 'Pilcrow'
+          | 'Pin'
+          | 'Pipette'
+          | 'Plane'
+          | 'Play'
+          | 'Plug'
+          | 'PlugZap'
+          | 'Plus'
+          | 'Pocket'
+          | 'Podcast'
+          | 'PoundSterling'
+          | 'Power'
+          | 'PowerOff'
+          | 'Printer'
+          | 'Puzzle'
+          | 'QrCode'
+          | 'Quote'
+          | 'Radio'
+          | 'RadioReceiver'
+          | 'RadioTower'
+          | 'Redo'
+          | 'RefreshCcw'
+          | 'RefreshCw'
+          | 'Regex'
+          | 'Repeat'
+          | 'Reply'
+          | 'Rewind'
+          | 'RotateCcw'
+          | 'RotateCw'
+          | 'Rss'
+          | 'Ruler'
+          | 'RussianRuble'
+          | 'Save'
+          | 'Scale'
+          | 'Scan'
+          | 'School'
+          | 'Scissors'
+          | 'ScreenShare'
+          | 'Scroll'
+          | 'Search'
+          | 'Send'
+          | 'SeparatorHorizontal'
+          | 'SeparatorVertical'
+          | 'Server'
+          | 'Settings'
+          | 'Share'
+          | 'Shield'
+          | 'Shirt'
+          | 'ShoppingBag'
+          | 'ShoppingCart'
+          | 'Shovel'
+          | 'ShowerHead'
+          | 'Shrink'
+          | 'Shrub'
+          | 'Shuffle'
+          | 'Sidebar'
+          | 'SkipBack'
+          | 'SkipForward'
+          | 'Skull'
+          | 'Sliders'
+          | 'Smartphone'
+          | 'Smile'
+          | 'Snowflake'
+          | 'SortAsc'
+          | 'SortDesc'
+          | 'Sparkles'
+          | 'Speaker'
+          | 'Square'
+          | 'Star'
+          | 'Sticker'
+          | 'StickyNote'
+          | 'StopCircle'
+          | 'Strikethrough'
+          | 'Sun'
+          | 'Sunrise'
+          | 'Sunset'
+          | 'Superscript'
+          | 'SwissFranc'
+          | 'SwitchCamera'
+          | 'Sword'
+          | 'Swords'
+          | 'Table'
+          | 'Tablet'
+          | 'Tag'
+          | 'Target'
+          | 'Tent'
+          | 'Terminal'
+          | 'TextCursor'
+          | 'TextCursorInput'
+          | 'ThumbsDown'
+          | 'ThumbsUp'
+          | 'Ticket'
+          | 'Timer'
+          | 'TimerOff'
+          | 'TimerReset'
+          | 'ToggleLeft'
+          | 'ToggleRight'
+          | 'Tornado'
+          | 'ToyBrick'
+          | 'Train'
+          | 'Trash'
+          | 'TreeDeciduous'
+          | 'TreePine'
+          | 'Trello'
+          | 'TrendingDown'
+          | 'TrendingUp'
+          | 'Trophy'
+          | 'Truck'
+          | 'Tv'
+          | 'Twitch'
+          | 'Twitter'
+          | 'Type'
+          | 'Underline'
+          | 'Undo'
+          | 'Unlink'
+          | 'Unlock'
+          | 'Upload'
+          | 'UploadCloud'
+          | 'Usb'
+          | 'User'
+          | 'UserCheck'
+          | 'UserMinus'
+          | 'UserPlus'
+          | 'UserX'
+          | 'Users'
+          | 'Utensils'
+          | 'Variable'
+          | 'Video'
+          | 'VideoOff'
+          | 'View'
+          | 'Voicemail'
+          | 'Volume'
+          | 'Volume1'
+          | 'Volume2'
+          | 'VolumeX'
+          | 'Wallet'
+          | 'Wand'
+          | 'Watch'
+          | 'Webcam'
+          | 'Wifi'
+          | 'WifiOff'
+          | 'Wind'
+          | 'WrapText'
+          | 'Wrench'
+          | 'X'
+          | 'XCircle'
+          | 'XOctagon'
+          | 'XSquare'
+          | 'Zap'
+          | 'ZapOff'
+          | 'ZoomIn'
+          | 'ZoomOut'
+        )
+      | null;
+    /**
+     * Choose where to place the icon.
+     */
+    iconPlacement?: ('left' | 'right') | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'aboutSummary';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GridBlock".
+ */
+export interface GridBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  gridColumns?: number | null;
+  items?:
+    | {
+        colSpan: number;
+        colSpanMd?: number | null;
+        colSpanLg?: number | null;
+        colSpanXl?: number | null;
+        type: 'card' | 'media' | 'slider' | 'text' | 'stat' | 'testimonial' | 'staff';
+        staff?: (string | null) | Staff;
+        aspectRatio?:
+          | ('aspect-[9/16]' | 'aspect-[3/4]' | 'aspect-[4/5]' | 'aspect-[5/6]' | 'aspect-square' | 'aspect-[2/3]')
+          | null;
+        cardTitle?: string | null;
+        /**
+         * Select the font size for the card title.
+         */
+        cardTitleSize?: ('small' | 'medium' | 'large') | null;
+        cardDescription?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        /**
+         * Select the font size for the card description.
+         */
+        cardDescriptionSize?: ('small' | 'medium' | 'large') | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        media?: (string | null) | Media;
+        slides?:
+          | {
+              media: string | Media;
+              id?: string | null;
+            }[]
+          | null;
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        value: string;
+        label: string;
+        quote?: string | null;
+        author?: string | null;
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'grid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff".
+ */
+export interface Staff {
+  id: string;
+  name: string;
+  media: string | Media;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  position?: string | null;
+  founder?: boolean | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MissionVisionBlock".
+ */
+export interface MissionVisionBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  /**
+   * The title for the mission & vision section
+   */
+  missionVisionTitle: string;
+  mainDescription?: string | null;
+  /**
+   * The title for the mission section
+   */
+  missionTitle: string;
+  /**
+   * Rich text content for the mission statement
+   */
+  missionContent: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional image to display with the mission section
+   */
+  missionImage?: (string | null) | Media;
+  /**
+   * The title for the vision section
+   */
+  visionTitle: string;
+  /**
+   * Rich text content for the vision statement
+   */
+  visionContent: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional image to display with the vision section
+   */
+  visionImage?: (string | null) | Media;
+  /**
+   * Choose how to display the mission and vision sections
+   */
+  layout: 'sideBySide' | 'stacked';
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'missionVision';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock".
+ */
+export interface ContactBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  address: string;
+  phone: string;
+  email: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ServiceCardBlock".
+ */
+export interface ServiceCardBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  introTitle?: string | null;
+  introContent?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  populateBy?: ('collection' | 'selection') | null;
+  limit?: number | null;
+  selectedDocs?:
+    | {
+        relationTo: 'services';
+        value: string | Service;
+      }[]
+    | null;
+  /**
+   * Choose the visual style for the service cards.
+   */
+  cardStyle?: ('standard' | 'sharp' | 'glass') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'serviceCardBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LogoShowcaseBlock".
+ */
+export interface LogoShowcaseBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title?: string | null;
+  logos?:
+    | {
+        logo: string | Media;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Duration for one complete loop in seconds. Lower is faster.
+   */
+  animationSpeed?: number | null;
+  /**
+   * Minimum number of logos required to enable scrolling animation.
+   */
+  threshold?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'logoShowcase';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StaffShowcaseBlock".
+ */
+export interface StaffShowcaseBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title?: string | null;
+  description?: string | null;
+  staff?:
+    | {
+        photo: string | Media;
+        name: string;
+        position: string;
+        /**
+         * Brief description about the staff member
+         */
+        bio?: string | null;
+        socialLinks?:
+          | {
+              platform: 'linkedin' | 'twitter' | 'email' | 'website';
+              url: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  layout?: ('grid' | 'carousel') | null;
+  cardsPerRow?: ('3' | '4') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'staffShowcase';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FounderNoteBlock".
+ */
+export interface FounderNoteBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  sectionTitle?: string | null;
+  /**
+   * Brief intro text before the founder card
+   */
+  sectionDescription?: string | null;
+  founderPhoto: string | Media;
+  founderName: string;
+  founderPosition: string;
+  /**
+   * The founder's message, quote, or story
+   */
+  founderMessage: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Optional signature image to display at the bottom of the message
+   */
+  signatureImage?: (string | null) | Media;
+  imagePosition?: ('left' | 'right') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'founderNote';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KineticHeroBlock".
+ */
+export interface KineticHeroBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  headline: string;
+  subheadline?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  floatingGlassCard?: {
+    title?: string | null;
+    stats?: string | null;
+    icon?: ('Activity' | 'Zap' | 'Shield') | null;
+  };
+  heroImage?: (string | null) | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'kineticHero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TechServiceCardsBlock".
+ */
+export interface TechServiceCardsBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  sectionTitle: string;
+  /**
+   * A technical subtitle rendered in Space Grotesk
+   */
+  terminalLabel?: string | null;
+  services?:
+    | {
+        title: string;
+        description: string;
+        icon?: 'Activity' | null;
+        linkUrl?: string | null;
+        technicalSpecs?:
+          | {
+              spec: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'techServiceCards';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeaturesChecklistBlock".
+ */
+export interface FeaturesChecklistBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title: string;
+  content?: string | null;
+  checklist?:
+    | {
+        title: string;
+        description: string;
+        icon?: 'Activity' | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'featuresChecklist';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmergencyPulseBlock".
+ */
+export interface EmergencyPulseBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  pulseLabel?: string | null;
+  title: string;
+  text?: string | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'emergencyPulse';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KineticTestimonialsBlock".
+ */
+export interface KineticTestimonialsBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  sectionTitle: string;
+  subtitle?: string | null;
+  testimonials?:
+    | {
+        quote: string;
+        authorName: string;
+        authorRole: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'kineticTestimonials';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KineticFAQBlock".
+ */
+export interface KineticFAQBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title: string;
+  faqs?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'kineticFAQ';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ServicePlansBlock".
+ */
+export interface ServicePlansBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title: string;
+  subtitle?: string | null;
+  plans?:
+    | {
+        name: string;
+        /**
+         * E.g., "Custom", "20,000 XAF/mo", etc.
+         */
+        price?: string | null;
+        description?: string | null;
+        isPopular?: boolean | null;
+        features?:
+          | {
+              feature: string;
+              id?: string | null;
+            }[]
+          | null;
+        actionLink: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'servicePlans';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessStepsBlock".
+ */
+export interface ProcessStepsBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  title: string;
+  description?: string | null;
+  steps?:
+    | {
+        title: string;
+        description: string;
+        icon?: 'Activity' | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'processSteps';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KineticCTABlock".
+ */
+export interface KineticCTABlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  headline: string;
+  description?: string | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'kineticCTA';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyStatsBlock".
+ */
+export interface CompanyStatsBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  /**
+   * Optional visually hidden title, or small overline.
+   */
+  title?: string | null;
+  stats?:
+    | {
+        /**
+         * E.g., "15+", "99.9%", "10k"
+         */
+        value: string;
+        label: string;
+        icon?: 'Activity' | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'companyStats';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partnerships".
+ */
+export interface Partnership {
+  id: string;
+  name: string;
+  link: string;
+  logo: string | Media;
+  backgroundColor?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: string;
+  /**
+   * You will need to rebuild the website when changing this field.
+   */
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null);
+    url?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions".
+ */
+export interface FormSubmission {
+  id: string;
+  form: string | Form;
+  submissionData?:
+    | {
+        field: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This is a collection of automatically created search results. These results are used by the global site search and will be updated automatically as documents in the CMS are created or updated.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search".
+ */
+export interface Search {
+  id: string;
+  title?: string | null;
+  priority?: number | null;
+  doc:
+    | {
+        relationTo: 'posts';
+        value: string | Post;
+      }
+    | {
+        relationTo: 'services';
+        value: string | Service;
+      };
+  slug?: string | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: (string | null) | Media;
+  };
+  categories?:
+    | {
+        relationTo?: string | null;
+        categoryID?: string | null;
+        title?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: number;
+  id: string;
   key: string;
   data:
     | {
@@ -180,23 +6379,155 @@ export interface PayloadKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: string;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'schedulePublish';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'schedulePublish') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: number;
+  id: string;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: string | Post;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: string | Service;
       } | null)
     | ({
         relationTo: 'media';
-        value: number | Media;
+        value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null)
+    | ({
+        relationTo: 'staff';
+        value: string | Staff;
+      } | null)
+    | ({
+        relationTo: 'partnerships';
+        value: string | Partnership;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: string | Redirect;
+      } | null)
+    | ({
+        relationTo: 'forms';
+        value: string | Form;
+      } | null)
+    | ({
+        relationTo: 'form-submissions';
+        value: string | FormSubmission;
+      } | null)
+    | ({
+        relationTo: 'search';
+        value: string | Search;
       } | null);
   globalSlug?: string | null;
   user: {
     relationTo: 'users';
-    value: number | User;
+    value: string | User;
   };
   updatedAt: string;
   createdAt: string;
@@ -206,10 +6537,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: number;
+  id: string;
   user: {
     relationTo: 'users';
-    value: number | User;
+    value: string | User;
   };
   key?: string | null;
   value?:
@@ -229,7 +6560,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: number;
+  id: string;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -237,9 +6568,959 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  hero?:
+    | T
+    | {
+        type?: T;
+        richText?: T;
+        links?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    appearance?: T;
+                    icon?: T;
+                    iconPlacement?: T;
+                  };
+              id?: T;
+            };
+        media?: T;
+      };
+  layout?:
+    | T
+    | {
+        cta?: T | CallToActionBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        mediaBlock?: T | MediaBlockSelect<T>;
+        archive?: T | ArchiveBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        swiperWithSideText?: T | SwiperWithSideTextBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        aboutSummary?: T | AboutSummaryBlockSelect<T>;
+        grid?: T | GridBlockSelect<T>;
+        missionVision?: T | MissionVisionBlockSelect<T>;
+        contactBlock?: T | ContactBlockSelect<T>;
+        serviceCardBlock?: T | ServiceCardBlockSelect<T>;
+        logoShowcase?: T | LogoShowcaseBlockSelect<T>;
+        staffShowcase?: T | StaffShowcaseBlockSelect<T>;
+        founderNote?: T | FounderNoteBlockSelect<T>;
+        kineticHero?: T | KineticHeroBlockSelect<T>;
+        techServiceCards?: T | TechServiceCardsBlockSelect<T>;
+        featuresChecklist?: T | FeaturesChecklistBlockSelect<T>;
+        emergencyPulse?: T | EmergencyPulseBlockSelect<T>;
+        kineticTestimonials?: T | KineticTestimonialsBlockSelect<T>;
+        kineticFAQ?: T | KineticFAQBlockSelect<T>;
+        servicePlans?: T | ServicePlansBlockSelect<T>;
+        processSteps?: T | ProcessStepsBlockSelect<T>;
+        kineticCTA?: T | KineticCTABlockSelect<T>;
+        companyStats?: T | CompanyStatsBlockSelect<T>;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  publishedAt?: T;
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock_select".
+ */
+export interface CallToActionBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  richText?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  inlineBlock?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock_select".
+ */
+export interface ContentBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  columns?:
+    | T
+    | {
+        size?: T;
+        richText?: T;
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MediaBlock_select".
+ */
+export interface MediaBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  media?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ArchiveBlock_select".
+ */
+export interface ArchiveBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  introContent?: T;
+  populateBy?: T;
+  relationTo?: T;
+  categories?: T;
+  limit?: T;
+  selectedDocs?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FormBlock_select".
+ */
+export interface FormBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  form?: T;
+  layout?: T;
+  sidebarTitle?: T;
+  sidebarDescription?: T;
+  sidebarContacts?:
+    | T
+    | {
+        icon?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  enableIntro?: T;
+  introContent?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SwiperWithSideTextBlock_select".
+ */
+export interface SwiperWithSideTextBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  description?: T;
+  slides?:
+    | T
+    | {
+        image?: T;
+        description?: T;
+        buttons?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                    appearance?: T;
+                    icon?: T;
+                    iconPlacement?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsBlock_select".
+ */
+export interface TestimonialsBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  testimonials?:
+    | T
+    | {
+        clientName?: T;
+        quote?: T;
+        image?: T;
+        rating?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AboutSummaryBlock_select".
+ */
+export interface AboutSummaryBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  content?: T;
+  media?: T;
+  imagePosition?: T;
+  enableLink?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+        appearance?: T;
+        icon?: T;
+        iconPlacement?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GridBlock_select".
+ */
+export interface GridBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  gridColumns?: T;
+  items?:
+    | T
+    | {
+        colSpan?: T;
+        colSpanMd?: T;
+        colSpanLg?: T;
+        colSpanXl?: T;
+        type?: T;
+        staff?: T;
+        aspectRatio?: T;
+        cardTitle?: T;
+        cardTitleSize?: T;
+        cardDescription?: T;
+        cardDescriptionSize?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        media?: T;
+        slides?:
+          | T
+          | {
+              media?: T;
+              id?: T;
+            };
+        richText?: T;
+        value?: T;
+        label?: T;
+        quote?: T;
+        author?: T;
+        role?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "MissionVisionBlock_select".
+ */
+export interface MissionVisionBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  missionVisionTitle?: T;
+  mainDescription?: T;
+  missionTitle?: T;
+  missionContent?: T;
+  missionImage?: T;
+  visionTitle?: T;
+  visionContent?: T;
+  visionImage?: T;
+  layout?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock_select".
+ */
+export interface ContactBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  description?: T;
+  address?: T;
+  phone?: T;
+  email?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ServiceCardBlock_select".
+ */
+export interface ServiceCardBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  introTitle?: T;
+  introContent?: T;
+  populateBy?: T;
+  limit?: T;
+  selectedDocs?: T;
+  cardStyle?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LogoShowcaseBlock_select".
+ */
+export interface LogoShowcaseBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  logos?:
+    | T
+    | {
+        logo?: T;
+        url?: T;
+        id?: T;
+      };
+  animationSpeed?: T;
+  threshold?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StaffShowcaseBlock_select".
+ */
+export interface StaffShowcaseBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  description?: T;
+  staff?:
+    | T
+    | {
+        photo?: T;
+        name?: T;
+        position?: T;
+        bio?: T;
+        socialLinks?:
+          | T
+          | {
+              platform?: T;
+              url?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  layout?: T;
+  cardsPerRow?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FounderNoteBlock_select".
+ */
+export interface FounderNoteBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  sectionTitle?: T;
+  sectionDescription?: T;
+  founderPhoto?: T;
+  founderName?: T;
+  founderPosition?: T;
+  founderMessage?: T;
+  signatureImage?: T;
+  imagePosition?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KineticHeroBlock_select".
+ */
+export interface KineticHeroBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  headline?: T;
+  subheadline?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  floatingGlassCard?:
+    | T
+    | {
+        title?: T;
+        stats?: T;
+        icon?: T;
+      };
+  heroImage?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TechServiceCardsBlock_select".
+ */
+export interface TechServiceCardsBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  sectionTitle?: T;
+  terminalLabel?: T;
+  services?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        linkUrl?: T;
+        technicalSpecs?:
+          | T
+          | {
+              spec?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeaturesChecklistBlock_select".
+ */
+export interface FeaturesChecklistBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  content?: T;
+  checklist?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmergencyPulseBlock_select".
+ */
+export interface EmergencyPulseBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  pulseLabel?: T;
+  title?: T;
+  text?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KineticTestimonialsBlock_select".
+ */
+export interface KineticTestimonialsBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  sectionTitle?: T;
+  subtitle?: T;
+  testimonials?:
+    | T
+    | {
+        quote?: T;
+        authorName?: T;
+        authorRole?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KineticFAQBlock_select".
+ */
+export interface KineticFAQBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ServicePlansBlock_select".
+ */
+export interface ServicePlansBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  subtitle?: T;
+  plans?:
+    | T
+    | {
+        name?: T;
+        price?: T;
+        description?: T;
+        isPopular?: T;
+        features?:
+          | T
+          | {
+              feature?: T;
+              id?: T;
+            };
+        actionLink?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProcessStepsBlock_select".
+ */
+export interface ProcessStepsBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  description?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "KineticCTABlock_select".
+ */
+export interface KineticCTABlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  headline?: T;
+  description?: T;
+  links?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CompanyStatsBlock_select".
+ */
+export interface CompanyStatsBlockSelect<T extends boolean = true> {
+  backgroundVariant?: T;
+  colorTheme?: T;
+  backgroundImage?: T;
+  imageTextColor?: T;
+  blockId?: T;
+  title?: T;
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        icon?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  heroImage?: T;
+  content?: T;
+  relatedPosts?: T;
+  categories?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  publishedAt?: T;
+  authors?: T;
+  populatedAuthors?:
+    | T
+    | {
+        id?: T;
+        name?: T;
+      };
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  title?: T;
+  heroImage?: T;
+  content?: T;
+  relatedServices?: T;
+  categories?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  publishedAt?: T;
+  slug?: T;
+  slugLock?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media_select".
+ */
+export interface MediaSelect<T extends boolean = true> {
+  alt?: T;
+  caption?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        square?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        small?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        xlarge?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  slugLock?: T;
+  parent?: T;
+  breadcrumbs?:
+    | T
+    | {
+        doc?: T;
+        url?: T;
+        label?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  name?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -260,20 +7541,229 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
+ * via the `definition` "staff_select".
  */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  _objectKey?: T;
+export interface StaffSelect<T extends boolean = true> {
+  name?: T;
+  media?: T;
+  content?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  position?: T;
+  founder?: T;
+  slug?: T;
+  slugLock?: T;
   updatedAt?: T;
   createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partnerships_select".
+ */
+export interface PartnershipsSelect<T extends boolean = true> {
+  name?: T;
+  link?: T;
+  logo?: T;
+  backgroundColor?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "forms_select".
+ */
+export interface FormsSelect<T extends boolean = true> {
+  title?: T;
+  fields?:
+    | T
+    | {
+        checkbox?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              defaultValue?: T;
+              id?: T;
+              blockName?: T;
+            };
+        country?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        email?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        message?:
+          | T
+          | {
+              message?: T;
+              id?: T;
+              blockName?: T;
+            };
+        number?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              defaultValue?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        select?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              defaultValue?: T;
+              placeholder?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        state?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        text?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              defaultValue?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+        textarea?:
+          | T
+          | {
+              name?: T;
+              label?: T;
+              width?: T;
+              defaultValue?: T;
+              required?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
+  submitButtonLabel?: T;
+  confirmationType?: T;
+  confirmationMessage?: T;
+  redirect?:
+    | T
+    | {
+        url?: T;
+      };
+  emails?:
+    | T
+    | {
+        emailTo?: T;
+        cc?: T;
+        bcc?: T;
+        replyTo?: T;
+        emailFrom?: T;
+        subject?: T;
+        message?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "form-submissions_select".
+ */
+export interface FormSubmissionsSelect<T extends boolean = true> {
+  form?: T;
+  submissionData?:
+    | T
+    | {
+        field?: T;
+        value?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search_select".
+ */
+export interface SearchSelect<T extends boolean = true> {
+  title?: T;
+  priority?: T;
+  doc?: T;
+  slug?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  categories?:
+    | T
+    | {
+        relationTo?: T;
+        categoryID?: T;
+        title?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -282,6 +7772,37 @@ export interface MediaSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -317,6 +7838,905 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header".
+ */
+export interface Header {
+  id: string;
+  /**
+   * Optional logo to display in light mode. If not provided, the default logo will be used.
+   */
+  lightModeLogo?: (string | null) | Media;
+  /**
+   * Optional logo to display in dark mode. If not provided, the default logo will be used.
+   */
+  darkModeLogo?: (string | null) | Media;
+  navItems?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer".
+ */
+export interface Footer {
+  id: string;
+  navItems?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'services';
+                value: string | Service;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose an icon to display with the link.
+           */
+          icon?:
+            | (
+                | ''
+                | 'Activity'
+                | 'Airplay'
+                | 'AlarmClock'
+                | 'AlertCircle'
+                | 'AlertOctagon'
+                | 'AlertTriangle'
+                | 'AlignCenter'
+                | 'AlignJustify'
+                | 'AlignLeft'
+                | 'AlignRight'
+                | 'Anchor'
+                | 'Aperture'
+                | 'Archive'
+                | 'ArrowBigDown'
+                | 'ArrowBigLeft'
+                | 'ArrowBigRight'
+                | 'ArrowBigUp'
+                | 'ArrowDown'
+                | 'ArrowLeft'
+                | 'ArrowRight'
+                | 'ArrowUp'
+                | 'Asterisk'
+                | 'AtSign'
+                | 'Award'
+                | 'Baby'
+                | 'BadgeCheck'
+                | 'Badge'
+                | 'Banknote'
+                | 'BarChart'
+                | 'BatteryCharging'
+                | 'BatteryFull'
+                | 'BatteryLow'
+                | 'BatteryMedium'
+                | 'Battery'
+                | 'Bell'
+                | 'Bike'
+                | 'Binary'
+                | 'Bluetooth'
+                | 'Bold'
+                | 'BookOpen'
+                | 'Book'
+                | 'Bookmark'
+                | 'Box'
+                | 'Briefcase'
+                | 'Brush'
+                | 'Bug'
+                | 'Building'
+                | 'Bus'
+                | 'Cable'
+                | 'Calendar'
+                | 'Camera'
+                | 'Car'
+                | 'Check'
+                | 'CheckCircle'
+                | 'ChevronDown'
+                | 'ChevronLeft'
+                | 'ChevronRight'
+                | 'ChevronUp'
+                | 'ChevronsUpDown'
+                | 'CircuitBoard'
+                | 'Clipboard'
+                | 'Clock'
+                | 'Cloud'
+                | 'Code'
+                | 'Coffee'
+                | 'Cog'
+                | 'Columns'
+                | 'Command'
+                | 'Compass'
+                | 'Computer'
+                | 'Contact'
+                | 'Contrast'
+                | 'Cookie'
+                | 'Copy'
+                | 'Cpu'
+                | 'CreditCard'
+                | 'Crop'
+                | 'Crosshair'
+                | 'Database'
+                | 'Delete'
+                | 'Disc'
+                | 'DollarSign'
+                | 'Download'
+                | 'DownloadCloud'
+                | 'Droplet'
+                | 'Edit'
+                | 'Euro'
+                | 'Eye'
+                | 'EyeOff'
+                | 'Factory'
+                | 'Fan'
+                | 'FastForward'
+                | 'Feather'
+                | 'File'
+                | 'Filter'
+                | 'Fingerprint'
+                | 'Flag'
+                | 'Flame'
+                | 'Flashlight'
+                | 'Folder'
+                | 'FormInput'
+                | 'Forward'
+                | 'Frame'
+                | 'Framer'
+                | 'Frown'
+                | 'Fuel'
+                | 'FunctionSquare'
+                | 'Gamepad'
+                | 'Gauge'
+                | 'Gavel'
+                | 'Gem'
+                | 'Ghost'
+                | 'Gift'
+                | 'GitBranch'
+                | 'GitCommit'
+                | 'GitMerge'
+                | 'GitPullRequest'
+                | 'Globe'
+                | 'Grid'
+                | 'GripHorizontal'
+                | 'GripVertical'
+                | 'Hammer'
+                | 'Hand'
+                | 'HandMetal'
+                | 'HardDrive'
+                | 'HardHat'
+                | 'Hash'
+                | 'Haze'
+                | 'Headphones'
+                | 'Heart'
+                | 'HelpCircle'
+                | 'Hexagon'
+                | 'Highlighter'
+                | 'History'
+                | 'Home'
+                | 'Hourglass'
+                | 'Image'
+                | 'Inbox'
+                | 'Infinity'
+                | 'Info'
+                | 'Italic'
+                | 'Key'
+                | 'Laptop'
+                | 'Layers'
+                | 'Layout'
+                | 'Library'
+                | 'LifeBuoy'
+                | 'Lightbulb'
+                | 'Link'
+                | 'List'
+                | 'Loader'
+                | 'Locate'
+                | 'Lock'
+                | 'LogIn'
+                | 'LogOut'
+                | 'Mail'
+                | 'Map'
+                | 'MapPin'
+                | 'Martini'
+                | 'Maximize'
+                | 'Medal'
+                | 'Megaphone'
+                | 'Meh'
+                | 'Menu'
+                | 'MessageCircle'
+                | 'MessageSquare'
+                | 'Mic'
+                | 'Minimize'
+                | 'Minus'
+                | 'Monitor'
+                | 'Moon'
+                | 'MoreHorizontal'
+                | 'MoreVertical'
+                | 'Mountain'
+                | 'MousePointer'
+                | 'Move'
+                | 'Music'
+                | 'Navigation'
+                | 'Network'
+                | 'Octagon'
+                | 'Option'
+                | 'Package'
+                | 'Palette'
+                | 'Paperclip'
+                | 'ParkingCircle'
+                | 'Pause'
+                | 'PenTool'
+                | 'Pencil'
+                | 'Percent'
+                | 'Phone'
+                | 'PhoneCall'
+                | 'PieChart'
+                | 'PiggyBank'
+                | 'Pilcrow'
+                | 'Pin'
+                | 'Pipette'
+                | 'Plane'
+                | 'Play'
+                | 'Plug'
+                | 'PlugZap'
+                | 'Plus'
+                | 'Pocket'
+                | 'Podcast'
+                | 'PoundSterling'
+                | 'Power'
+                | 'PowerOff'
+                | 'Printer'
+                | 'Puzzle'
+                | 'QrCode'
+                | 'Quote'
+                | 'Radio'
+                | 'RadioReceiver'
+                | 'RadioTower'
+                | 'Redo'
+                | 'RefreshCcw'
+                | 'RefreshCw'
+                | 'Regex'
+                | 'Repeat'
+                | 'Reply'
+                | 'Rewind'
+                | 'RotateCcw'
+                | 'RotateCw'
+                | 'Rss'
+                | 'Ruler'
+                | 'RussianRuble'
+                | 'Save'
+                | 'Scale'
+                | 'Scan'
+                | 'School'
+                | 'Scissors'
+                | 'ScreenShare'
+                | 'Scroll'
+                | 'Search'
+                | 'Send'
+                | 'SeparatorHorizontal'
+                | 'SeparatorVertical'
+                | 'Server'
+                | 'Settings'
+                | 'Share'
+                | 'Shield'
+                | 'Shirt'
+                | 'ShoppingBag'
+                | 'ShoppingCart'
+                | 'Shovel'
+                | 'ShowerHead'
+                | 'Shrink'
+                | 'Shrub'
+                | 'Shuffle'
+                | 'Sidebar'
+                | 'SkipBack'
+                | 'SkipForward'
+                | 'Skull'
+                | 'Sliders'
+                | 'Smartphone'
+                | 'Smile'
+                | 'Snowflake'
+                | 'SortAsc'
+                | 'SortDesc'
+                | 'Sparkles'
+                | 'Speaker'
+                | 'Square'
+                | 'Star'
+                | 'Sticker'
+                | 'StickyNote'
+                | 'StopCircle'
+                | 'Strikethrough'
+                | 'Sun'
+                | 'Sunrise'
+                | 'Sunset'
+                | 'Superscript'
+                | 'SwissFranc'
+                | 'SwitchCamera'
+                | 'Sword'
+                | 'Swords'
+                | 'Table'
+                | 'Tablet'
+                | 'Tag'
+                | 'Target'
+                | 'Tent'
+                | 'Terminal'
+                | 'TextCursor'
+                | 'TextCursorInput'
+                | 'ThumbsDown'
+                | 'ThumbsUp'
+                | 'Ticket'
+                | 'Timer'
+                | 'TimerOff'
+                | 'TimerReset'
+                | 'ToggleLeft'
+                | 'ToggleRight'
+                | 'Tornado'
+                | 'ToyBrick'
+                | 'Train'
+                | 'Trash'
+                | 'TreeDeciduous'
+                | 'TreePine'
+                | 'Trello'
+                | 'TrendingDown'
+                | 'TrendingUp'
+                | 'Trophy'
+                | 'Truck'
+                | 'Tv'
+                | 'Twitch'
+                | 'Twitter'
+                | 'Type'
+                | 'Underline'
+                | 'Undo'
+                | 'Unlink'
+                | 'Unlock'
+                | 'Upload'
+                | 'UploadCloud'
+                | 'Usb'
+                | 'User'
+                | 'UserCheck'
+                | 'UserMinus'
+                | 'UserPlus'
+                | 'UserX'
+                | 'Users'
+                | 'Utensils'
+                | 'Variable'
+                | 'Video'
+                | 'VideoOff'
+                | 'View'
+                | 'Voicemail'
+                | 'Volume'
+                | 'Volume1'
+                | 'Volume2'
+                | 'VolumeX'
+                | 'Wallet'
+                | 'Wand'
+                | 'Watch'
+                | 'Webcam'
+                | 'Wifi'
+                | 'WifiOff'
+                | 'Wind'
+                | 'WrapText'
+                | 'Wrench'
+                | 'X'
+                | 'XCircle'
+                | 'XOctagon'
+                | 'XSquare'
+                | 'Zap'
+                | 'ZapOff'
+                | 'ZoomIn'
+                | 'ZoomOut'
+              )
+            | null;
+          /**
+           * Choose where to place the icon.
+           */
+          iconPlacement?: ('left' | 'right') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  whatsappWidget?: {
+    enabled?: boolean | null;
+    /**
+     * Enter number with country code (e.g., +2376...).
+     */
+    phoneNumber?: string | null;
+    defaultMessage?: string | null;
+    position?: ('bottom-right' | 'bottom-left') | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "archive-hero".
+ */
+export interface ArchiveHero {
+  id: string;
+  servicesHero: {
+    title: string;
+    description?: string | null;
+    heroImage?: (string | null) | Media;
+  };
+  postsHero: {
+    title: string;
+    description?: string | null;
+    heroImage?: (string | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header_select".
+ */
+export interface HeaderSelect<T extends boolean = true> {
+  lightModeLogo?: T;
+  darkModeLogo?: T;
+  navItems?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  navItems?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              icon?: T;
+              iconPlacement?: T;
+            };
+        id?: T;
+      };
+  whatsappWidget?:
+    | T
+    | {
+        enabled?: T;
+        phoneNumber?: T;
+        defaultMessage?: T;
+        position?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "archive-hero_select".
+ */
+export interface ArchiveHeroSelect<T extends boolean = true> {
+  servicesHero?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        heroImage?: T;
+      };
+  postsHero?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        heroImage?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -324,6 +8744,97 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null)
+      | ({
+          relationTo: 'services';
+          value: string | Service;
+        } | null);
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: string | User;
+    } | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BannerBlock".
+ */
+export interface BannerBlock {
+  backgroundVariant: 'color' | 'image';
+  colorTheme?:
+    | (
+        | 'slate'
+        | 'gray'
+        | 'zinc'
+        | 'neutral'
+        | 'stone'
+        | 'blue'
+        | 'indigo'
+        | 'violet'
+        | 'emerald'
+        | 'teal'
+        | 'rose'
+        | 'default'
+      )
+    | null;
+  backgroundImage?: (string | null) | Media;
+  /**
+   * Choose the text color to use over the background image to ensure readability.
+   */
+  imageTextColor?: ('white' | 'black') | null;
+  /**
+   * Enter a unique ID for this block to link to it (e.g., "about-us").
+   */
+  blockId?: string | null;
+  style: 'info' | 'warning' | 'error' | 'success';
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'banner';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CodeBlock".
+ */
+export interface CodeBlock {
+  language?: ('typescript' | 'javascript' | 'css') | null;
+  code: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'code';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

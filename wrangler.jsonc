@@ -1,21 +1,63 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "name": "wit-electrical-cloudflare",
   "account_id": "1109864c67844975308f062137838975",
   "workers_dev": false,
   "preview_urls": false,
   "compatibility_date": "2026-12-25",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
   "d1_databases": [
     {
       "binding": "D1",
-      "database_id": "00000000-0000-4000-8000-000000000000",
-      "database_name": "wit-electrical-local"
+      "database_id": "f6e08b41-c93e-40a2-bf4d-96c12982c019",
+      "database_name": "wit-electrical-site-local"
     }
   ],
   "r2_buckets": [
-    { "binding": "R2", "bucket_name": "wit-electrical-local" }
-  ]
+    {
+      "binding": "R2",
+      "bucket_name": "wit-electrical-site-local"
+    }
+  ],
+  "env": {
+    "rehearsal": {
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "database_name": "wit-electrical-rehearsal",
+          "database_id": "8d45713a-25a7-4fc0-8eba-a709e0758e5d",
+          "binding": "D1"
+        }
+      ],
+      "vars": {
+        "WIT_REHEARSAL": "1",
+        "NEXT_PUBLIC_SERVER_URL": "https://wit-electrical-rehearsal.wit-link-worker.workers.dev"
+      },
+      "images": {
+        "binding": "IMAGES"
+      },
+      "observability": {
+        "enabled": true
+      },
+      "name": "wit-electrical-rehearsal",
+      "r2_buckets": [
+        {
+          "binding": "R2",
+          "bucket_name": "wit-electrical-rehearsal"
+        }
+      ],
+      "preview_urls": false
+    }
+  }
 }

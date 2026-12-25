@@ -1,123 +1,48 @@
-# Payload Cloudflare Template
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/payloadcms/payload/tree/3.x/templates/with-cloudflare-d1)
-
-**This can only be deployed on Paid Workers right now due to size limits.** This template comes configured with the bare minimum to get started on anything you need.
-
-## Quick start
-
-This template can be deployed directly to Cloudflare Workers by clicking the button to take you to the setup screen.
-
-From there you can connect your code to a git provider such Github or Gitlab, name your Workers, D1 Database and R2 Bucket as well as attach any additional environment variables or services you need.
-
-## Quick Start - local setup
-
-To spin up this template locally, follow these steps:
-
-### Clone
-
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. Cloudflare will connect your app to a git provider such as Github and you can access your code from there.
-
-### Local Development
-
-## How it works
-
-Out of the box, using [`Wrangler`](https://developers.cloudflare.com/workers/wrangler/) will automatically create local bindings for you to connect to the remote services and it can even create a local mock of the services you're using with Cloudflare.
-
-We've pre-configured Payload for you with the following:
-
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Media
-
-  This is the uploads enabled collection.
-
-### Image Storage (R2)
-
-Images will be served from an R2 bucket which you can then further configure to use a CDN to serve for your frontend directly.
-
-### D1 Database
-
-The Worker will have direct access to a D1 SQLite database which Wrangler can connect locally to, just note that you won't have a connection string as you would typically with other providers.
-
-You can enable read replicas by adding `readReplicas: 'first-primary'` in the DB adapter and then enabling it on your D1 Cloudflare dashboard. Read more about this feature on [our docs](https://payloadcms.com/docs/database/sqlite#d1-read-replicas).
-
-## Working with Cloudflare
-
-Firstly, after installing dependencies locally you need to authenticate with Wrangler by running:
-
-```bash
-pnpm wrangler login
-```
-
-This will take you to Cloudflare to login and then you can use the Wrangler CLI locally for anything, use `pnpm wrangler help` to see all available options.
-
-Wrangler is pretty smart so it will automatically bind your services for local development just by running `pnpm dev`.
-
-## Deployments
-
-When you're ready to deploy, first make sure you have created your migrations:
-
-```bash
-pnpm payload migrate:create
-```
-
-Then run the following command:
-
-```bash
-pnpm run deploy
-```
-
-This will spin up Wrangler in `production` mode, run any created migrations, build the app and then deploy the bundle up to Cloudflare.
-
-That's it! You can if you wish move these steps into your CI pipeline as well.
-
-## Enabling logs
-
-By default logs are not enabled for your API, we've made this decision because it does run against your quota so we've left it opt-in. But you can easily enable logs in one click in the Cloudflare panel, [see docs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#enable-workers-logs).
-
-### Logger Configuration
-
-This template includes a custom console-based logger compatible with Cloudflare Workers. Payload's default logger uses `pino-pretty`, which relies on Node.js APIs not available in Workers and would cause `fs.write is not implemented` errors.
-
-The custom logger in `payload.config.ts`:
-
-- Routes logs through `console.*` methods which Workers handles correctly
-- Outputs JSON-formatted logs for Cloudflare observability
-- Only active in production (development uses the default `pino-pretty` for better DX)
-
-You can control the log level via the `PAYLOAD_LOG_LEVEL` environment variable (e.g., `debug`, `info`, `warn`, `error`).
-
-### Diagnostic Channel Errors
-
-If you see "Failed to publish diagnostic channel message" errors in your observability logs, these typically come from the `undici` HTTP client library. The template includes `skipSafeFetch: true` in the Media collection to use native fetch instead of undici for file uploads, which helps reduce these errors.
-
-Cloudflare Workers runs in an [isolated environment that cannot access private IP ranges](https://developers.cloudflare.com/workers-vpc/examples/route-across-private-services/) by default, providing built-in SSRF protection. This makes `skipSafeFetch` safe to use.
-
-## Known issues
-
-### Image resizing
-
-Workers do not support `sharp`, so image resizing features are not available. The Media collection has `crop` and `focalPoint` disabled for this reason, and options like `imageSizes` will not work.
-
-### GraphQL
-
-We are currently waiting on some issues with GraphQL to be [fixed upstream in Workers](https://github.com/cloudflare/workerd/issues/5175) so full support for GraphQL is not currently guaranteed when deployed.
-
-### Worker size limits
-
-We currently recommend deploying this template to the Paid Workers plan due to bundle [size limits](https://developers.cloudflare.com/workers/platform/limits/#worker-size) of 3mb. We're actively trying to reduce our bundle footprint over time to better meet this metric.
-
-This also applies to your own code, in the case of importing a lot of libraries you may find yourself limited by the bundle.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+Website Structure for WIT ELECTRICAL
+Based on the provided document, I've extracted and organized the content relevant to the second website (WIT ELECTRICAL), which appears to be an electrical services company offering installations, maintenance, repairs, and related solutions. The content consists of 9 detailed service articles, each designed to be persuasive, emphasizing safety, reliability, efficiency, and emotional appeal. These are positioned as core service pages.
+The document notes that each article exceeds 1,000 characters and is ready for use. It also mentions potential expansion to blog topics (e.g., "Signs Your Home Needs Rewiring", "How to Save on Electricity Bills"), but no actual content for those is provided in the document. Therefore, I've focused on the available material and suggested a placeholder for a Blog section if expansion is desired.
+I've assigned the content to logical website sections for a typical service-based site:
+• Home Page: A welcoming overview compiled from recurring themes like safety, reliability, and powering homes/businesses in Cameroon (e.g., references to power grid issues like NEPA).
+• About Us: A synthesized description drawing from the service articles' shared philosophy.
+• Services: The 9 articles, presented as individual service pages or a services list with full content.
+• Blog/Articles: Placeholder based on the document's suggestion; no content provided.
+• Contact: No specific contacts are listed in the WIT ELECTRICAL section, but earlier document references (e.g., +237681553714) could be inferred as shared. I've noted this and suggested a generic form.
+Content is kept intact, with minor formatting for readability (e.g., preserving lists and emphasis).
+Home Page
+Use this as an introductory landing page to engage visitors. Compile from common themes across services: safety, reliability, modern solutions, and protection against Cameroon's unreliable power grid.
+Welcome Message: WIT Electrical – Powering Your World Safely and Smartly. At WIT Electrical, we specialize in comprehensive electrical solutions for homes, offices, and commercial spaces. From installations and upgrades to emergency repairs and energy-efficient innovations, we ensure your property is safe, functional, and future-ready. In a world where power outages and surges are common, we protect what matters most—your family, business, and investments. Our expert team uses top-grade materials, adheres to safety codes, and delivers craftsmanship that prevents hazards and saves you money. Don't let electrical issues disrupt your life; choose WIT Electrical for peace of mind and reliable power.
+Featured Call-to-Action: Ready to upgrade your electrical system? Contact us today for a free consultation. Power your potential with WIT Electrical.
+Quick Links Teaser:
+• Discover our services: Home installations, commercial setups, maintenance, and more.
+• Learn how we safeguard against voltage spikes, blackouts, and outdated wiring.
+• Stay lit, stay safe—explore energy-efficient and smart home solutions.
+About Us
+Synthesize from the service articles' emphasis on safety, professionalism, and customer-focused solutions.
+Company Overview: WIT Electrical is your trusted partner for all electrical needs in Cameroon. We believe every space—whether a cosy home, bustling office, or commercial hub—deserves safe, efficient, and modern power systems. Our team of expert electricians prioritises your safety, using high-quality materials and complying with regulations to prevent hazards such as fires, surges, and downtime. We understand the challenges of unreliable grids (like frequent NEPA failures), so we offer solutions that keep you powered through blackouts, reduce bills, and enhance comfort. From basic wiring to smart automations, we don't just fix problems—we create reliable, value-adding systems that let you thrive without worry.
+Our Philosophy: We appeal to what matters: protecting families from risks, helping businesses avoid costly interruptions, and promoting sustainability through energy-efficient designs. Our work is clean, discreet, and tailored to your needs, blending functionality with aesthetics. With WIT Electrical, you're investing in long-term peace of mind, lower costs, and a brighter future. We're not just electricians—we're your power guardians.
+Services
+Present as a dedicated services page with the 9 articles. Use a table for easy navigation and enumeration.
+Service Title Content
+Home Electrical Installations At WIT Electrical, we believe your home should be a sanctuary safe, functional, and powered to meet your daily needs. Whether you're building from scratch, renovating, or upgrading your electrical system, our expert electricians are ready to provide safe, durable, and modern electrical installations tailored to your unique space. From proper wiring, lighting systems, and sockets to appliance setups and safety controls, we ensure your home is wired for peace of mind. Poor installations can put your family at risk, but with WIT Electrical, you benefit from top-grade materials, adherence to safety codes, and skilled craftsmanship that adds long-term value to your property. We don’t just wire houses we create safe homes where your loved ones can thrive without power-related worries. When you choose WIT Electrical, you’re investing in a future free from power failure headaches and safety fears. Our team listens to your needs, recommends the best solutions, and executes with professionalism. Make the smart choice power your home safely and reliably with WIT Electrical.
+Office & Commercial Electrical Setup Your business depends on reliable power every light, every device, every second counts. WIT Electrical specializes in commercial-grade electrical installations that support modern workspaces, retail outlets, clinics, schools, and hospitality centers. Whether you’re setting up new premises or upgrading existing facilities, we deliver efficient layouts, energy-saving lighting, secure wiring, and backup systems that help your business stay functional and compliant. A well-installed system not only reduces power bills but also prevents costly downtimes and potential hazards. We understand that in commercial spaces, image matters. That’s why our work is clean, organized, and discreet no messy wiring or unfinished edges. We focus on aesthetics as much as safety and function. From start to finish, WIT Electrical brings your vision to life with the precision and care your brand deserves. Power your business potential with professional-grade installations from WIT Electrical.
+Electrical Maintenance Services Most electrical failures don’t just happen they build up over time due to neglect. WIT Electrical offers routine maintenance services that help prevent faults, prolong equipment lifespan, and keep your systems running at optimal performance. We handle scheduled inspections, load testing, breaker checks, grounding tests, and more to detect and fix issues before they escalate. Whether you're managing a home or a business, regular maintenance saves you from emergency costs, downtimes, and safety risks. Regular maintenance also ensures you remain compliant with electrical safety regulations, which is crucial for schools, clinics, businesses, and even rental properties. WIT Electrical works with you to set up a custom maintenance plan that suits your operations and budget. Our mission is to help you sleep better at night, knowing your wiring, panels, and appliances are professionally cared for. Stay safe and save money schedule a check-up today.
+Emergency Electrical Repairs Electrical emergencies are unpredictable and dangerous but WIT Electrical is always ready. From sudden power failures and frequent tripping to overheating panels and burnt outlets, we respond with urgency and precision. Our team is equipped to diagnose faults quickly and restore power without cutting corners. In homes, we prioritize family safety. In businesses, we reduce interruptions that cost you money. Every second counts during an electrical emergency, and having a trusted partner can make all the difference. We know that a blackout at night or a blown circuit during business hours can lead to chaos. That’s why our emergency service is fast, courteous, and effective. We arrive with the right tools, the right attitude, and a solution-focused mindset. Our goal is not just to fix your issue but to give you peace of mind that you’re protected moving forward. We’re just one call away when your power is at risk.
+Electrical Panel Upgrades & Load Management Outdated electrical panels are time bombs waiting to explode. If you’re noticing flickering lights, burnt smells, or appliances tripping the breakers, your panel may be overloaded. WIT Electrical offers complete panel upgrades and load assessments to match today’s energy demands. We install new breaker systems, manage balanced load distribution, and create room for future expansion. With our services, your property becomes safer, smarter, and more energy-efficient. Today’s homes and businesses run more electronics than ever before TVs, fridges, heaters, computers, and industrial machines all need stable power. If your panel is decades old, you’re gambling with your property. WIT Electrical gives you the confidence that your system is future-ready. Whether it’s a residential box or a commercial three-phase setup, we bring it up to modern standards. Don’t wait for a breakdown upgrade for safety and performance.
+Generator Installation & Maintenance Cameroon’s power supply isn’t always reliable, but your life doesn’t have to stop when the grid goes off. WIT Electrical provides generator installations and maintenance services that keep your home or business powered through blackouts. We advise on the right generator size, install smart changeover switches, and ensure your system runs efficiently through regular servicing. Whether you need backup power for a clinic, office, or home, we have a solution designed for long-term reliability. Our maintenance plans ensure your generator starts when you need it most. We handle oil changes, battery checks, load tests, and fuel system evaluations. No more surprises when NEPA fails you’ll be ready. Partner with WIT Electrical and take control of your power supply no matter what the grid says. Be prepared when the grid goes off. Stay lit with WIT Electrical.
+Energy-Efficient Lighting Solutions Lighting should enhance your space not drain your wallet. WIT Electrical specializes in energy-efficient lighting systems that combine functionality, design, and sustainability. We help homes and businesses switch from traditional bulbs to LED lights, install motion sensors in corridors, and automate daylight usage in offices. These upgrades cut your electricity bills, reduce maintenance costs, and create brighter, healthier spaces. With energy prices rising, every watt counts. Smart lighting doesn’t just save money it also improves comfort, productivity, and environmental impact. Whether you’re a landlord trying to reduce service charges or a family looking to cut bills, WIT Electrical designs a solution that works. Let your lights work smarter, not harder.
+Surge Protection and Voltage Stabilization Voltage spikes can destroy your electronics within seconds. WIT Electrical protects your investments with high-grade surge protectors and stabilizers tailored to your load. We evaluate your power setup and install devices that shield your TVs, fridges, computers, and industrial equipment. Whether you’re in a residential area or commercial zone, voltage fluctuations are common and costly. Imagine waking up to a burnt TV or losing a refrigerator full of food all because of a voltage surge. We prevent those losses before they happen. Our solutions are affordable, long-lasting, and custom-fit to your power system. Don’t let the grid destroy what you’ve worked hard for. Protect your investment defend your devices with WIT Electrical.
+Smart Home Installations Step into the future with WIT Electrical’s smart home systems. Control your lights, fans, and sockets with a tap on your phone or voice command. Whether it’s automating security lights or programming energy-saving routines, we make your home work for you. Smart systems reduce energy waste, increase comfort, and add a modern touch to any home. Our team designs safe, user-friendly setups that are easy to use for every member of the family. With smart technology, you can create lighting moods, schedule appliances, or check your house remotely—even while on vacation. WIT Electrical brings tomorrow’s convenience into your home today. It’s not about luxury—it’s about living smarter, safer, and simpler. Live smarter—switch to the future with WIT Electrical.
+Blog/Articles
+The document mentions potential blog topics (e.g., "Signs Your Home Needs Rewiring", "How to Save on Electricity Bills", etc.) and offers to expand them in a similar high-quality style. However, no actual content is provided. Suggest a placeholder section.
+Blog Overview: Explore our blog for tips on electrical safety, energy savings, and maintenance. Upcoming topics include:
+• Signs Your Home Needs Rewiring
+• How to Save on Electricity Bills
+• And more!
+(If expanded content is needed, generate based on the service style or request further details. Currently, no articles are available in the document.)
+Contact
+No dedicated contact info is provided in the WIT ELECTRICAL section, but it may share with WIT CONSULTANCY (e.g., +237681553714 from earlier articles). Suggest a generic setup.
+Contact Information:
+• Phone/WhatsApp: +237681553714 (inferred from shared document context)
+• Email: [Placeholder: info@witelectrical.com]
+• General Inquiry: Fill out our contact form for quotes, consultations, or emergencies. We're available 24/7 for repairs. Power issues? Reach out today!
+This structure creates a professional, user-friendly website focused on services. If blog content needs generation or additional details (e.g., images, SEO), let me know!
