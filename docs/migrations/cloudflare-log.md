@@ -85,3 +85,4 @@
 
 - On 2026-12-25 at 11:53:08 UTC, deployed commit `f5a3493` as Worker version `d9966a4d-009e-458c-b0df-977225d3f1fa`, deployment `2f716213-7a72-41a6-ae68-4202c0658679`. The homepage SEO image now points to its published hero image. The pre-change D1 bookmark is `00000003-000000b0-0000514c-942575027da37a01151663695b7912fb`.
 - Verified Facebook and WhatsApp crawler HTML for 20 live routes and fetched all 12 share image URLs. The homepage and all four posts have their hero images selected in Payload SEO. Routes without a selected SEO image use the WIT Electrical logo on a white 1200 × 630 canvas.
+- Replaced the default `/favicon.ico` with the existing WIT Electrical mark in commit `fa4326a`, deployed as Worker version `10f6cfba-fa3c-4117-980b-cd806c9df768`. Verified that the live favicon matches the built asset and that the direct share-image URL still serves the approved PNG.
