@@ -63,7 +63,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const { slug = '' } = await paramsPromise
   const service = await queryServiceBySlug({ slug })
 
-  return generateMeta({ doc: service })
+  return generateMeta({ doc: service, path: '/services/' + slug })
 }
 
 const queryServiceBySlug = cache(async ({ slug }: { slug: string }) => {
