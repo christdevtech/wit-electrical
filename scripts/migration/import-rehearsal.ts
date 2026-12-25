@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { pbkdf2Sync, randomBytes } from 'node:crypto'
 import { upsertRow } from '@payloadcms/drizzle'
 import { buildVersionCollectionFields, getPayload, type CollectionSlug } from 'payload'
@@ -191,7 +192,11 @@ async function main() {
 
 async function cloudflareForeignKeys() {
   const { getPlatformProxy } = await import('wrangler')
-  const proxy = await getPlatformProxy<CloudflareEnv>({ remoteBindings: false })
+  const state = process.env.WIT_MIGRATION_STATE
+  const proxy = await getPlatformProxy<CloudflareEnv>({
+    remoteBindings: false,
+    persist: state ? { path: join(state, 'v3') } : undefined,
+  })
   try {
     return (await proxy.env.D1.prepare('PRAGMA foreign_key_check').all()).results
   } finally {

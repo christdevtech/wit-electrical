@@ -27,6 +27,8 @@ import { runScheduledPublishing } from './jobs/runScheduledPublishing'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const isBuild = process.env.WIT_NEXT_BUILD === '1'
+const migrationState = process.env.WIT_MIGRATION_STATE
+const migrationPersistence = migrationState ? { path: path.join(migrationState, 'v3') } : undefined
 const isCLI = process.argv.some((value) => {
   try {
     return fs.realpathSync(value).endsWith(path.join('payload', 'bin.js'))
@@ -41,7 +43,7 @@ const cloudflare = useLocalBindings
         getPlatformProxy({
           environment: process.env.CLOUDFLARE_ENV,
           remoteBindings: false,
-          persist: isBuild ? false : undefined,
+          persist: isBuild ? false : migrationPersistence,
         }),
     )
   : await getCloudflareContext({ async: true })
