@@ -1,25 +1,16 @@
-import React from 'react'
-
+import type { ReactNode } from 'react'
 import type { Page } from '@/payload-types'
-
+import { ActionLinks } from '@/components/Link/ActionLinks'
 import RichText from '@/components/RichText'
+import { HeroFrame } from '../HeroFrame'
 
-type LowImpactHeroType =
-  | {
-      children?: React.ReactNode
-      richText?: never
-    }
-  | (Omit<Page['hero'], 'richText'> & {
-      children?: never
-      richText?: Page['hero']['richText']
-    })
+type Props = { children?: ReactNode; richText?: Page['hero']['richText']; links?: Page['hero']['links'] }
 
-export const LowImpactHero: React.FC<LowImpactHeroType> = ({ children, richText }) => {
+export function LowImpactHero({ children, richText, links }: Props) {
   return (
-    <div className="container mt-16">
-      <div className="max-w-[48rem]">
-        {children || (richText && <RichText data={richText} enableGutter={false} />)}
-      </div>
-    </div>
+    <HeroFrame light>
+      {children || (richText && <RichText data={richText} enableGutter={false} />)}
+      <ActionLinks links={links} />
+    </HeroFrame>
   )
 }

@@ -33,13 +33,14 @@ export const BlockWrapper: React.FC<Props> = ({
 
   return (
     <div
-      className={cn(bgClass, textClass, 'relative overflow-hidden', className)}
+      className={cn(bgClass, textClass, 'relative isolate overflow-hidden', className)}
+      data-block-background={backgroundVariant}
       id={blockId ? `block-${blockId}` : undefined}
     >
       {backgroundVariant === 'image' && backgroundImage && typeof backgroundImage === 'object' && (
         <>
-          <Media fill imgClassName="-z-10 object-cover" resource={backgroundImage} />
-          <div className="absolute inset-0 bg-black/10 dark:bg-black/30" />
+          <Media fill className="absolute inset-0 -z-10 pointer-events-none" imgClassName="object-cover" resource={backgroundImage} />
+          <div className={cn('absolute inset-0 -z-10 pointer-events-none', imageTextColor === 'black' ? 'bg-white/70' : 'bg-slate-950/65')} />
         </>
       )}
       {children}

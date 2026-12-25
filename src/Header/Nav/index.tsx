@@ -1,59 +1,36 @@
 'use client'
 
-import React from 'react'
-
-import type { Header as HeaderType } from '@/payload-types'
-
-import { usePathname } from 'next/navigation'
-import { cn } from '@/utilities/ui'
-import { CMSLink } from '@/components/Link'
 import Link from 'next/link'
-import { SearchIcon } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { ChevronRight, Search } from 'lucide-react'
+import type { Header } from '@/payload-types'
+import { CMSLink } from '@/components/Link'
+import { cn } from '@/utilities/ui'
 
-export const HeaderNav: React.FC<{ data: HeaderType; mobile?: boolean; className?: string }> = ({
-  data,
-  mobile,
-  className,
-}) => {
-  const navItems = data?.navItems || []
+export function HeaderNav({ data, mobile, onNavigate }: { data: Header; mobile?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname()
 
   return (
-    <nav className={className ?? (mobile ? 'flex flex-col gap-4' : 'flex gap-3 items-center')}>
-      {navItems.map(({ link }, i) => {
-        const type = link.type
-        const reference = link.reference
-        const url = link.url
-
-        const href =
-          type === 'reference' && typeof reference?.value === 'object' && reference.value.slug
-            ? `${reference?.relationTo !== 'pages' ? `/${reference?.relationTo}` : ''}/${
-                (reference.value as { slug: string }).slug
-              }`
-            : url
-
-        const isActive = pathname === href || (href !== '/' && pathname?.startsWith(href as string)) // Simple active check
+    <nav aria-label="Main navigation" className={cn('site-navigation', mobile && 'site-navigation--mobile')}>
+      {data.navItems?.map(({ id, link }) => {
+        const { reference } = link
+        const href = link.type === 'reference' && reference?.value && typeof reference.value === 'object'
+          ? (reference.relationTo === 'pages' ? '/' : '/' + reference.relationTo + '/') + reference.value.slug
+          : link.url
+        const isActive = pathname === href || Boolean(href && href !== '/' && pathname?.startsWith(href + '/'))
 
         return (
-          <CMSLink
-            key={i}
-            {...link}
-            appearance={undefined}
-            className={cn(
-              'text-primary',
-              mobile
-                ? 'text-lg p-2 rounded'
-                : 'text-base font-medium px-2 border-b-2 border-transparent hover:border-primary hover:no-underline rounded-none transition-colors duration-200', // Added base desktop styles
-              isActive && 'font-semibold',
-              !mobile && isActive && 'border-primary', // Active state ensures border is visible
-              mobile && isActive && 'bg-primary/10',
-            )}
-          />
+          <CMSLink key={id ?? href} {...link} appearance="inline" onClick={onNavigate}
+            className={cn('site-navigation__link', isActive && 'site-navigation__link--active')}
+            aria-current={isActive ? 'page' : undefined}>
+            {link.label}
+            {mobile && <ChevronRight size={18} aria-hidden="true" className="site-navigation__chevron" />}
+          </CMSLink>
         )
       })}
-      <Link href="/search">
-        <span className="sr-only">Search</span>
-        <SearchIcon className={mobile ? 'w-6 text-primary' : 'w-5 text-primary'} />
+      <Link href="/search" onClick={onNavigate} className="site-navigation__search" aria-label="Search">
+        <Search size={19} aria-hidden="true" />
+        {mobile && <span>Search</span>}
       </Link>
     </nav>
   )

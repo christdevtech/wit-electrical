@@ -39,17 +39,17 @@ export const SwiperClient: React.FC<SwiperClientProps> = ({ slides }) => {
       {slides?.map((slide, index) => (
         <SwiperSlide
           key={`slide-${index}`}
-          className="bg-card text-foreground rounded-xl overflow-hidden"
+          className="site-panel overflow-hidden"
         >
           <div className="grid md:grid-cols-2">
-            <div className="h-[50dvh] overflow-hidden relative">
+            <div className="aspect-[4/3] md:aspect-auto md:min-h-[24rem] overflow-hidden relative">
               <Media resource={slide.image} fill imgClassName="object-cover" />
             </div>
-            <div className="flex flex-col justify-center p-8 gap-8">
+            <div className="flex flex-col justify-center p-6 md:p-10 gap-5">
               <RichText className="text-xl" data={slide.description} enableGutter={false} />
-              <div className="space-x-6">
+              <div className="site-actions">
                 {slide.buttons?.map((button, index) => {
-                  return <CMSLink {...button.link} key={`button-${index}`}></CMSLink>
+                  return <CMSLink {...button.link} appearance="inline" className="site-action" key={`button-${index}`}></CMSLink>
                 })}
               </div>
             </div>

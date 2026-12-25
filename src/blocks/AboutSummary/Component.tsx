@@ -56,7 +56,7 @@ export const AboutSummaryBlock: React.FC<Props> = (props) => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
-          className={cn('grid gap-8 items-center', {
+          className={cn('grid gap-8 lg:gap-14 items-center', {
             'lg:grid-cols-2': hasImage,
           })}
         >
@@ -67,7 +67,7 @@ export const AboutSummaryBlock: React.FC<Props> = (props) => {
             })}
           >
             {title && (
-              <h2 className="text-3xl font-bold text-primary mb-4 pl-4 border-l-2 border-primary">
+              <h2 className="site-title mb-5">
                 {title}
               </h2>
             )}
@@ -83,13 +83,13 @@ export const AboutSummaryBlock: React.FC<Props> = (props) => {
               className={cn(
                 'order-2',
                 { 'lg:order-1': isRight },
-                'overflow-hidden relative rounded-xl hover:rounded-2xl',
+                'site-inset-media',
               )}
             >
               {typeof media === 'object' && (
                 <Media
                   resource={media}
-                  className="w-full rounded-lg shadow-md hover:transform hover:scale-105 transition-transform duration-300"
+                  fill size="(min-width: 1024px) 48vw, 100vw"
                   imgClassName="object-cover"
                 />
               )}

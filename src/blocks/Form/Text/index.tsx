@@ -11,12 +11,13 @@ import { Width } from '../Width'
 export const Text: React.FC<
   TextField & {
     errors: Partial<FieldErrorsImpl>
+    fieldId?: string
     register: UseFormRegister<FieldValues>
   }
-> = ({ name, defaultValue, errors, label, register, required, width }) => {
+> = ({ name, fieldId = name, defaultValue, errors, label, register, required, width }) => {
   return (
     <Width width={width}>
-      <Label htmlFor={name}>
+      <Label htmlFor={fieldId}>
         {label}
 
         {required && (
@@ -25,8 +26,8 @@ export const Text: React.FC<
           </span>
         )}
       </Label>
-      <Input defaultValue={defaultValue} id={name} type="text" {...register(name, { required })} />
-      {errors[name] && <Error name={name} />}
+      <Input defaultValue={defaultValue} id={fieldId} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? fieldId + "-error" : undefined} type="text" {...register(name, { required })} />
+      {errors[name] && <Error name={name} fieldId={fieldId} />}
     </Width>
   )
 }

@@ -36,7 +36,7 @@ export const LogoShowcaseBlockComponent: React.FC<Props> = ({
     >
       <div className="container mx-auto px-4">
         {title && (
-          <h2 className="text-center text-2xl font-semibold mb-8 text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+          <h2 className="site-title site-section-heading">
             {title}
           </h2>
         )}
@@ -63,7 +63,7 @@ export const LogoShowcaseBlockComponent: React.FC<Props> = ({
             {displayLogos?.map((item, index) => (
               <div 
                 key={index} 
-                className="flex-shrink-0 grayscale hover:grayscale-0 transition-all duration-300 opacity-70 hover:opacity-100"
+                className="site-logo-tile flex-shrink-0"
               >
                  {item.url ? (
                   <a href={item.url} target="_blank" rel="noopener noreferrer" className="block relative h-16 w-32 md:h-20 md:w-40">

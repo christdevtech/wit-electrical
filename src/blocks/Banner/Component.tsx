@@ -40,7 +40,7 @@ export const BannerBlock: React.FC<Props> = ({
         })}
       >
         <div
-          className={cn('border py-3 px-6 flex items-center rounded', {
+          className={cn('site-banner border py-4 px-5 flex items-center', {
             'border-border bg-card': style === 'info',
             'border-error bg-error/30': style === 'error',
             'border-success bg-success/30': style === 'success',

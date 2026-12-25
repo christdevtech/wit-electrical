@@ -42,6 +42,8 @@ export const Posts: CollectionConfig<'posts'> = {
     title: true,
     slug: true,
     categories: true,
+    publishedAt: true,
+    heroImage: true,
     meta: {
       image: true,
       description: true,

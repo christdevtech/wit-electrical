@@ -18,3 +18,15 @@ export const formatDateTime = (timestamp: string): string => {
 
   return `${MM}/${DD}/${YYYY}`
 }
+
+const editorialDate = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeZone: 'Africa/Douala',
+})
+
+export function formatEditorialDate(timestamp?: string | null): string | undefined {
+  if (!timestamp) return undefined
+
+  const date = new Date(timestamp)
+  return Number.isNaN(date.valueOf()) ? undefined : editorialDate.format(date)
+}

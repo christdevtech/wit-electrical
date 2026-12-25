@@ -8,6 +8,8 @@ import { Search } from '@/search/Component'
 import PageClient from './page.client'
 import { Card, CardPostData } from '@/components/Card'
 
+export const dynamic = 'force-dynamic'
+
 type Args = {
   searchParams: Promise<{
     q: string

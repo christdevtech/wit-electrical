@@ -1,294 +1,124 @@
 'use client'
-import type { FormFieldBlock, Form as FormType } from '@payloadcms/plugin-form-builder/types'
 
+import type { Form as FormType } from '@payloadcms/plugin-form-builder/types'
 import { useRouter } from 'next/navigation'
-import React, { useCallback, useState } from 'react'
-import { useForm, FormProvider } from 'react-hook-form'
+import { useId, useState } from 'react'
+import { FormProvider, useForm, type FieldValues } from 'react-hook-form'
+import { ArrowUpRight, CheckCircle2, LoaderCircle } from 'lucide-react'
+
+import type { FormBlock as FormBlockData } from '@/payload-types'
+import { BlockWrapper } from '@/components/BlockWrapper'
+import { CMSLink } from '@/components/Link'
 import RichText from '@/components/RichText'
 import { Button } from '@/components/ui/button'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-
-import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
-import { BlockWrapper } from '@/components/BlockWrapper'
+import { lucideIcons } from '@/utilities/lucideIcons'
+import { cn } from '@/utilities/ui'
+import { fields } from './fields'
 
-import { lucideIcons, LucideIconName } from '@/utilities/lucideIcons'
-import { CMSLink } from '@/components/Link'
+type Props = Omit<FormBlockData, 'form'> & { form: FormType; className?: string }
 
-export type FormBlockType = {
-  blockName?: string
-  blockType?: 'formBlock'
-  enableIntro?: boolean
-  form: FormType
-  introContent?: SerializedEditorState
-  layout?: 'default' | 'splitSidebar' | null
-  sidebarTitle?: string | null
-  sidebarDescription?: string | null
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  sidebarContacts?: any[] | null
-}
-
-export const FormBlock: React.FC<
-  {
-    id?: string
-    className?: string
-    backgroundVariant?: 'color' | 'image'
-    colorTheme?: string | null
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    backgroundImage?: any
-    imageTextColor?: 'white' | 'black' | null
-    blockId?: string | null
-  } & FormBlockType
-> = (props) => {
-  const {
-    id,
-    className,
-    backgroundVariant,
-    colorTheme,
-    backgroundImage,
-    imageTextColor,
-    blockId,
-    enableIntro,
-    layout = 'default',
-    sidebarTitle,
-    sidebarDescription,
-    sidebarContacts,
-    form: formFromProps,
-    form: { id: formID, confirmationMessage, confirmationType, redirect, submitButtonLabel } = {},
-    introContent,
-  } = props
-
-  const formMethods = useForm({
-    defaultValues: formFromProps?.fields || [],
-  })
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-    register,
-  } = formMethods
-
-  const [isLoading, setIsLoading] = useState(false)
-  const [hasSubmitted, setHasSubmitted] = useState<boolean>()
-  const [error, setError] = useState<{ message: string; status?: string } | undefined>()
+export function FormBlock({ form, enableIntro, introContent, layout, sidebarTitle,
+  sidebarDescription, sidebarContacts, className, id, blockId, ...background }: Props) {
+  const instanceId = useId()
   const router = useRouter()
+  const methods = useForm<FieldValues>()
+  const { handleSubmit, formState: { isSubmitting } } = methods
+  const [submitted, setSubmitted] = useState(false)
+  const [failure, setFailure] = useState<string>()
+  const showSidebar = layout === 'splitSidebar' &&
+    Boolean(sidebarTitle || sidebarDescription || sidebarContacts?.length)
 
-  const onSubmit = useCallback(
-    (data: FormFieldBlock[]) => {
-      let loadingTimerID: ReturnType<typeof setTimeout>
-      const submitForm = async () => {
-        setError(undefined)
+  if (!form || typeof form !== 'object' || !form.id) return null
 
-        const dataToSend = Object.entries(data).map(([name, value]) => ({
-          field: name,
-          value,
-        }))
-
-        // delay loading indicator by 1s
-        loadingTimerID = setTimeout(() => {
-          setIsLoading(true)
-        }, 1000)
-
-        try {
-          const req = await fetch(`${getClientSideURL()}/api/form-submissions`, {
-            body: JSON.stringify({
-              form: formID,
-              submissionData: dataToSend,
-            }),
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            method: 'POST',
-          })
-
-          const res = (await req.json()) as { errors?: { message?: string }[]; status?: number }
-
-          clearTimeout(loadingTimerID)
-
-          if (req.status >= 400) {
-            setIsLoading(false)
-
-            setError({
-              message: res.errors?.[0]?.message || 'Internal Server Error',
-              status: String(res.status ?? req.status),
-            })
-
-            return
-          }
-
-          setIsLoading(false)
-          setHasSubmitted(true)
-
-          if (confirmationType === 'redirect' && redirect) {
-            const { url } = redirect
-            const redirectUrl = url
-            if (redirectUrl) router.push(redirectUrl)
-          }
-        } catch (err) {
-          console.warn(err)
-          setIsLoading(false)
-          setError({
-            message: 'Something went wrong.',
-          })
-        }
+  async function submit(values: FieldValues) {
+    setFailure(undefined)
+    try {
+      const response = await fetch(getClientSideURL() + '/api/form-submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          form: form.id,
+          submissionData: Object.entries(values).map(([field, value]) => ({ field, value })),
+        }),
+      })
+      if (!response.ok) {
+        const result = await response.json().catch((): null => null) as { errors?: { message?: string }[] } | null
+        setFailure(result?.errors?.[0]?.message || 'Your message could not be sent. Please try again.')
+        return
       }
-
-      void submitForm()
-    },
-    [router, formID, redirect, confirmationType],
-  )
-
-  const renderFields = () => {
-    return (
-      <div className="flex flex-wrap -mx-3 gap-y-6">
-        {formFromProps &&
-          formFromProps.fields &&
-          formFromProps.fields?.map((field, index) => {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const Field: React.FC<any> = fields?.[field.blockType as keyof typeof fields] as unknown as React.FC<any>
-            if (Field) {
-              return (
-                <Field
-                  key={index}
-                  form={formFromProps}
-                  {...field}
-                  {...formMethods}
-                  control={control}
-                  errors={errors}
-                  register={register}
-                />
-              )
-            }
-            return null
-          })}
-      </div>
-    )
+      setSubmitted(true)
+      if (form.confirmationType === 'redirect' && form.redirect?.url) {
+        router.push(form.redirect.url)
+      }
+    } catch {
+      setFailure('Your message could not be sent. Check your connection and try again.')
+    }
   }
 
   return (
-    <BlockWrapper
-      backgroundVariant={backgroundVariant}
-      colorTheme={colorTheme}
-      backgroundImage={backgroundImage}
-      imageTextColor={imageTextColor}
-      blockId={blockId ?? id}
-      className={className}
-    >
-      <div className="container max-w-screen-2xl">
-        {layout === 'splitSidebar' ? (
-          <div className="bg-background rounded-3xl shadow-2xl border border-[var(--theme-outline-variant)] overflow-hidden flex flex-col lg:flex-row">
-            {/* Sidebar */}
-            <div className="lg:w-1/3 bg-primary p-8 py-12 md:px-12 lg:px-8 text-background relative overflow-hidden">
-              {/* Pattern overlay */}
-              <div className="absolute inset-0 bg-primary/10" />
-              <div className="relative z-10">
-                {sidebarTitle && (
-                  <h2
-                    className="text-3xl font-bold mb-6"
-                    style={{ fontFamily: 'var(--font-plus-jakarta)', letterSpacing: '-0.02em' }}
-                  >
-                    {sidebarTitle}
-                  </h2>
-                )}
-                {sidebarDescription && (
-                  <div
-                    className="mb-12 text-[var(--theme-on-primary-container)] leading-relaxed text-base xl:text-lg"
-                    style={{ fontFamily: 'var(--font-inter)' }}
-                  >
-                    {sidebarDescription}
-                  </div>
-                )}
-                <div className="space-y-6">
-                  {sidebarContacts &&
-                    sidebarContacts.map((contact, idx) => {
-                      const IconComponent = contact.icon
-                        ? lucideIcons[contact.icon as LucideIconName]
-                        : null
-                      return (
-                        <div key={idx} className="flex items-center gap-4 text-lg">
-                          {IconComponent && (
-                            <div className="bg-amber-600 p-2 rounded-full">
-                              <IconComponent className="text-white w-6 h-6 shrink-0" />
-                            </div>
-                          )}
-                          <div className="flex-1 font-bold text-sm lg:text-base">
-                            <CMSLink
-                              {...contact.link}
-                              className="hover:text-amber-500 transition-colors"
-                            />
-                          </div>
-                        </div>
-                      )
-                    })}
-                </div>
+    <BlockWrapper {...background} blockId={blockId ?? id} className={cn('site-block', className)}>
+      <div className="container">
+        <div className={cn('site-form', showSidebar && 'site-form--split')}>
+          {showSidebar && (
+            <aside className="site-form__aside">
+              {sidebarTitle && <h2 className="site-title">{sidebarTitle}</h2>}
+              {sidebarDescription && <p>{sidebarDescription}</p>}
+              {Boolean(sidebarContacts?.length) && (
+                <ul className="site-form__contacts">
+                  {sidebarContacts?.map(({ id, icon, link }, index) => {
+                    const Icon = icon ? lucideIcons[icon as keyof typeof lucideIcons] : undefined
+                    return (
+                      <li key={id ?? index}>
+                        {Icon && <span className="site-icon"><Icon size={19} aria-hidden="true" /></span>}
+                        <CMSLink {...link} appearance="inline" />
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </aside>
+          )}
+          <div className="site-form__body">
+            {submitted ? (
+              <div className="site-form__result" role="status">
+                <CheckCircle2 size={32} aria-hidden="true" />
+                {form.confirmationType === 'message' && form.confirmationMessage ? (
+                  <RichText data={form.confirmationMessage} enableGutter={false} />
+                ) : 'Thank you. Your message has been sent.'}
               </div>
-            </div>
-
-            {/* Form Side */}
-            <div className="lg:w-2/3 p-8 md:p-12">
-              <FormProvider {...formMethods}>
-                {!isLoading && hasSubmitted && confirmationType === 'message' && (
-                  <RichText data={confirmationMessage} />
+            ) : (
+              <>
+                {enableIntro && introContent && (
+                  <RichText className="site-form__intro" data={introContent} enableGutter={false} />
                 )}
-                {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
-                {error && (
-                  <div className="text-red-500 mb-6 font-bold">{`${error.status || '500'}: ${error.message || ''}`}</div>
-                )}
-
-                {!hasSubmitted && (
-                  <form id={formID} onSubmit={handleSubmit(onSubmit)}>
-                    {renderFields()}
-
-                    <div className="mt-8 px-3">
-                      <Button
-                        form={formID}
-                        type="submit"
-                        variant="default"
-                        className="w-full md:w-auto text-lg py-6 px-10 hover:shadow-xl hover:shadow-[var(--theme-primary)]/20 transition-all active:scale-95 shadow-none rounded-xl bg-[var(--theme-primary)] text-[var(--theme-on-primary)] hover:bg-[var(--theme-primary)]"
-                      >
-                        {submitButtonLabel}
+                <FormProvider {...methods}>
+                  <form id={instanceId} onSubmit={handleSubmit(submit)} aria-busy={isSubmitting} noValidate>
+                    <div className="site-form__fields">
+                      {form.fields?.map((field, index) => {
+                        // The block type selects the field component for this entry.
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        const Field = fields[field.blockType as keyof typeof fields] as React.FC<any>
+                        return Field ? (
+                          <Field key={index} {...methods} form={form} {...field}
+                            fieldId={instanceId + "-" + index} errors={methods.formState.errors} />
+                        ) : null
+                      })}
+                    </div>
+                    {failure && <p className="site-form__error" role="alert">{failure}</p>}
+                    <div className="site-form__submit">
+                      <Button type="submit" className="site-action" disabled={isSubmitting}>
+                        {isSubmitting ? 'Sending…' : form.submitButtonLabel || 'Send message'}
+                        {isSubmitting ? <LoaderCircle size={18} className="animate-spin" aria-hidden="true" /> :
+                          <ArrowUpRight size={18} aria-hidden="true" />}
                       </Button>
                     </div>
                   </form>
-                )}
-              </FormProvider>
-            </div>
-          </div>
-        ) : (
-          <div className="max-w-[48rem] mx-auto">
-            {enableIntro && introContent && !hasSubmitted && (
-              <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
+                </FormProvider>
+              </>
             )}
-            <div className="p-6 md:p-10 border border-[var(--theme-outline-variant)] bg-[var(--theme-surface-container-low)] rounded-3xl shadow-sm">
-              <FormProvider {...formMethods}>
-                {!isLoading && hasSubmitted && confirmationType === 'message' && (
-                  <RichText data={confirmationMessage} />
-                )}
-                {isLoading && !hasSubmitted && <p>Loading, please wait...</p>}
-                {error && (
-                  <div className="text-red-500 mb-6 font-bold">{`${error.status || '500'}: ${error.message || ''}`}</div>
-                )}
-
-                {!hasSubmitted && (
-                  <form id={formID} onSubmit={handleSubmit(onSubmit)}>
-                    {renderFields()}
-
-                    <div className="mt-8 px-3">
-                      <Button
-                        form={formID}
-                        type="submit"
-                        variant="default"
-                        className="w-full py-6 text-lg rounded-xl"
-                      >
-                        {submitButtonLabel}
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </FormProvider>
-            </div>
           </div>
-        )}
+        </div>
       </div>
     </BlockWrapper>
   )

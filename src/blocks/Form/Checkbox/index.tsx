@@ -13,9 +13,10 @@ import { Width } from '../Width'
 export const Checkbox: React.FC<
   CheckboxField & {
     errors: Partial<FieldErrorsImpl>
+    fieldId?: string
     register: UseFormRegister<FieldValues>
   }
-> = ({ name, defaultValue, errors, label, register, required, width }) => {
+> = ({ name, fieldId = name, defaultValue, errors, label, register, required, width }) => {
   const props = register(name, { required: required })
   const { setValue } = useFormContext()
 
@@ -24,13 +25,13 @@ export const Checkbox: React.FC<
       <div className="flex items-center gap-2">
         <CheckboxUi
           defaultChecked={defaultValue}
-          id={name}
+          id={fieldId} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? fieldId + "-error" : undefined}
           {...props}
           onCheckedChange={(checked) => {
             setValue(props.name, checked)
           }}
         />
-        <Label htmlFor={name}>
+        <Label htmlFor={fieldId}>
           {required && (
             <span className="required">
               * <span className="sr-only">(required)</span>
@@ -39,7 +40,7 @@ export const Checkbox: React.FC<
           {label}
         </Label>
       </div>
-      {errors[name] && <Error name={name} />}
+      {errors[name] && <Error name={name} fieldId={fieldId} />}
     </Width>
   )
 }

@@ -26,10 +26,10 @@ export const SwiperWithSideContent: React.FC<Props> = (props) => {
       blockId={blockId}
       className={className}
     >
-      <div className="container py-16 space-y-6">
-        {title && <h2 className="text-4xl text-center">{title}</h2>}
+      <div className="container space-y-5">
+        {title && <h2 className="site-title">{title}</h2>}
         {description && (
-          <RichText enableGutter={false} data={description} className="text-xl text-center mb-4" />
+          <RichText enableGutter={false} data={description} className="site-intro" />
         )}
         <SwiperClient slides={slides} />
       </div>

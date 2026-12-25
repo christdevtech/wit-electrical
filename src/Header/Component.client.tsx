@@ -1,154 +1,100 @@
 'use client'
-import { useHeaderTheme } from '@/providers/HeaderTheme'
+
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Menu, Phone, X } from 'lucide-react'
 
 import type { Header } from '@/payload-types'
-
 import { Logo } from '@/components/Logo/Logo'
 import { Media } from '@/components/Media'
+import { businessContact } from '@/utilities/businessContact'
 import { HeaderNav } from './Nav'
-import { Menu, X } from 'lucide-react'
 
-interface HeaderClientProps {
-  data: Header
+function Brand({ data, onClick }: { data: Header; onClick?: () => void }) {
+  return (
+    <Link href="/" onClick={onClick} className="site-brand" aria-label="WIT Electrical home">
+      {data.lightModeLogo && typeof data.lightModeLogo === 'object' ? (
+        <Media resource={data.lightModeLogo} priority className="dark:hidden" />
+      ) : <Logo loading="eager" className="dark:hidden" />}
+      {data.darkModeLogo && typeof data.darkModeLogo === 'object' ? (
+        <Media resource={data.darkModeLogo} priority className="hidden dark:block" />
+      ) : <Logo loading="eager" src="/logo-light.svg" className="hidden dark:block" />}
+    </Link>
+  )
 }
 
-export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
-  /* Storing the value in a useState to avoid hydration errors */
-  const [theme, setTheme] = useState<string | null>(null)
-  const { headerTheme, setHeaderTheme } = useHeaderTheme()
+export function HeaderClient({ data, whatsapp }: { data: Header; whatsapp?: string }) {
   const pathname = usePathname()
-
-  useEffect(() => {
-    setHeaderTheme(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
-
-  useEffect(() => {
-    if (headerTheme && headerTheme !== theme) setTheme(headerTheme)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headerTheme])
-
-  // close mobile menu on route change
+  const dialog = useRef<HTMLDialogElement>(null)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  function closeMenu() {
+    dialog.current?.close()
+  }
+
   useEffect(() => {
-    setIsMenuOpen(false)
+    closeMenu()
   }, [pathname])
 
-  const closeMenu = () => setIsMenuOpen(false)
-  const openMenu = () => setIsMenuOpen(true)
-
-  // Determine which logo to display based on theme and available uploads
-
-  const hasLightModeLogo = data?.lightModeLogo && typeof data.lightModeLogo === 'object'
-  const hasDarkModeLogo = data?.darkModeLogo && typeof data.darkModeLogo === 'object'
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)')
+    desktop.addEventListener('change', closeMenu)
+    return () => desktop.removeEventListener('change', closeMenu)
+  }, [])
 
   return (
-    <header className="container relative z-20" {...(theme ? { 'data-theme': theme } : {})}>
-      <div className="py-8 flex justify-between items-center">
-        <Link href="/">
-          {hasLightModeLogo ? (
-            <Media
-              resource={data.lightModeLogo}
-              loading="eager"
-              priority={true}
-              alt="Light Mode Logo"
-              className="max-w-[9.375rem] w-full h-[34px] dark:hidden"
-            />
-          ) : (
-            <Logo
-              loading="eager"
-              priority="high"
-              className="max-w-[9.375rem] w-full h-[34px] dark:hidden"
-            />
-          )}
-          {hasDarkModeLogo ? (
-            <Media
-              resource={data.darkModeLogo}
-              loading="eager"
-              priority={true}
-              alt="Dark Mode Logo"
-              className="max-w-[9.375rem] w-full h-[34px] hidden dark:block"
-            />
-          ) : (
-            <Logo
-              loading="eager"
-              priority="high"
-              className="max-w-[9.375rem] w-full h-[34px] hidden dark:block invert"
-            />
-          )}
-        </Link>
-        <div className="hidden md:block">
+    <header className="site-header-bar">
+      <div className="container site-header">
+        <Brand data={data} />
+        <div className="site-header__desktop hidden md:flex">
           <HeaderNav data={data} />
+          <Link href="/contact" className="site-action site-header__cta">
+            Get a quote <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </div>
         <button
-          aria-label="Open menu"
-          className="md:hidden inline-flex items-center justify-center p-2 rounded-md border border-primary/30 text-primary"
-          onClick={isMenuOpen ? closeMenu : openMenu}
+          type="button"
+          aria-expanded={isMenuOpen}
+          aria-haspopup="dialog"
+          aria-controls="mobile-navigation"
+          className="site-header__menu-button md:hidden"
+          onClick={() => { dialog.current?.showModal(); setIsMenuOpen(true) }}
         >
-          {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <Menu size={20} aria-hidden="true" /> Menu
         </button>
       </div>
 
-      {isMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-black/40" onClick={closeMenu} aria-hidden="true" />
-      )}
-
-      <aside
-        className={`fixed top-0 left-0 z-50 h-full w-[80vw] max-w-[300px] bg-white dark:bg-neutral-900 shadow-lg transform transition-transform duration-300 ${
-          isMenuOpen ? 'translate-x-0' : '-translate-x-full'
-        } md:hidden`}
-        role="dialog"
-        aria-modal="true"
+      <dialog
+        ref={dialog}
+        id="mobile-navigation"
+        className="site-mobile-menu"
+        aria-label="Site menu"
+        onClose={() => setIsMenuOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeMenu()
+        }}
       >
-        <div className="flex items-center justify-between px-4 py-4 border-b border-neutral-200 dark:border-neutral-800">
-          <Link href="/" onClick={closeMenu} className="block">
-            {hasLightModeLogo ? (
-              <Media
-                resource={data.lightModeLogo}
-                loading="eager"
-                priority={true}
-                alt="Light Mode Logo"
-                className="max-w-[9.375rem] w-full h-[34px] dark:hidden"
-              />
-            ) : (
-              <Logo
-                loading="eager"
-                priority="high"
-                className="max-w-[9.375rem] w-full h-[34px] dark:hidden"
-              />
+        <div className="site-mobile-menu__layout">
+          <div className="site-mobile-menu__header">
+            <Brand data={data} onClick={closeMenu} />
+            <button type="button" className="site-header__menu-button" onClick={closeMenu} aria-label="Close menu" autoFocus>
+              <X size={22} aria-hidden="true" />
+            </button>
+          </div>
+          <HeaderNav data={data} mobile onNavigate={closeMenu} />
+          <div className="site-mobile-menu__actions">
+            {whatsapp && (
+              <a href={whatsapp} className="site-action site-whatsapp-action" target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+                Chat on WhatsApp <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
             )}
-            {hasDarkModeLogo ? (
-              <Media
-                resource={data.darkModeLogo}
-                loading="eager"
-                priority={true}
-                alt="Dark Mode Logo"
-                className="max-w-[9.375rem] w-full h-[34px] hidden dark:block"
-              />
-            ) : (
-              <Logo
-                loading="eager"
-                priority="high"
-                className="max-w-[9.375rem] w-full h-[34px] hidden dark:block invert"
-              />
-            )}
-          </Link>
-          <button
-            aria-label="Close menu"
-            className="inline-flex items-center justify-center p-2 rounded-md border border-primary/30 text-primary"
-            onClick={isMenuOpen ? closeMenu : openMenu}
-          >
-            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
+            <a href={'tel:' + businessContact.phone} className={whatsapp ? 'site-action site-action--secondary' : 'site-action'} onClick={closeMenu}>
+              <Phone size={17} aria-hidden="true" /> Call WIT Electrical
+            </a>
+          </div>
         </div>
-
-        <div className="px-4 py-4">
-          <HeaderNav data={data} mobile />
-        </div>
-      </aside>
+      </dialog>
     </header>
   )
 }

@@ -8,6 +8,8 @@ import { lucideIcons } from '../../utilities/lucideIcons'
 import type { LucideIconName } from '../../utilities/lucideIcons'
 
 type CMSLinkType = {
+  'aria-current'?: React.AriaAttributes['aria-current']
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>
   appearance?: 'inline' | ButtonProps['variant']
   children?: React.ReactNode
   className?: string
@@ -27,6 +29,8 @@ type CMSLinkType = {
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
   const {
     type,
+    'aria-current': ariaCurrent,
+    onClick,
     appearance = 'inline',
     children,
     className,
@@ -78,6 +82,8 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
       <Link
         className={cn(className, 'flex items-center')}
         href={href || url || ''}
+        aria-current={ariaCurrent}
+        onClick={onClick}
         {...newTabProps}
       >
         {content}
@@ -90,6 +96,8 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
       <Link
         className={cn(className, 'flex items-center')}
         href={href || url || ''}
+        aria-current={ariaCurrent}
+        onClick={onClick}
         {...newTabProps}
       >
         {content}

@@ -25,6 +25,8 @@ export default async function Page() {
       slug: true,
       categories: true,
       meta: true,
+      heroImage: true,
+      publishedAt: true,
     },
   })
 
@@ -33,16 +35,26 @@ export default async function Page() {
       <PageClient />
       <ArchiveHero type="posts" />
 
-      <div className="container mb-8 mt-16">
+      {posts.totalDocs > 1 && (
         <PageRange
+          className="container site-collection-archive site-post-archive mb-5"
           collection="posts"
           currentPage={posts.page}
           limit={12}
           totalDocs={posts.totalDocs}
         />
-      </div>
+      )}
 
-      <CollectionArchive docs={posts.docs} relationTo="posts" />
+      {posts.totalDocs === 0 ? (
+        <p className="container site-collection-archive site-post-archive">Articles will appear here when they are published.</p>
+      ) : (
+        <CollectionArchive
+          className={posts.totalDocs === 1 ? 'site-post-archive' : undefined}
+          docs={posts.docs}
+          relationTo="posts"
+          featureSinglePost
+        />
+      )}
 
       <div className="container">
         {posts.totalPages > 1 && posts.page && (

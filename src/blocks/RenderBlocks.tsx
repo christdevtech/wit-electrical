@@ -1,5 +1,6 @@
 import React, { Fragment } from 'react'
 
+import { cn } from '@/utilities/ui'
 import type { Page } from '@/payload-types'
 
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
@@ -56,6 +57,28 @@ const blockComponents = {
   companyStats: CompanyStatsComponent,
 }
 
+const blockPatterns: Partial<Record<keyof typeof blockComponents, string>> = {
+  aboutSummary: 'site-pattern--lines',
+  archive: 'site-pattern--grid',
+  companyStats: 'site-pattern--dots',
+  contactBlock: 'site-pattern--dots',
+  featuresChecklist: 'site-pattern--lines',
+  formBlock: 'site-pattern--grid',
+  founderNote: 'site-pattern--lines',
+  grid: 'site-pattern--grid',
+  kineticFAQ: 'site-pattern--dots',
+  kineticTestimonials: 'site-pattern--dots',
+  logoShowcase: 'site-pattern--dots',
+  missionVision: 'site-pattern--grid',
+  processSteps: 'site-pattern--lines',
+  serviceCardBlock: 'site-pattern--grid',
+  servicePlans: 'site-pattern--grid',
+  staffShowcase: 'site-pattern--dots',
+  swiperWithSideText: 'site-pattern--lines',
+  techServiceCards: 'site-pattern--grid',
+  testimonials: 'site-pattern--dots',
+}
+
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
 }> = (props) => {
@@ -75,7 +98,15 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               return (
-                <Block {...block} className="py-8 md:py-10 lg:py-12 xl:py-16" key={index} />
+                <Block
+                  {...block}
+                  className={cn(
+                    'site-block',
+                    blockPatterns[blockType as keyof typeof blockComponents],
+                    (blockType === 'companyStats' || blockType === 'logoShowcase') && 'site-block--compact',
+                  )}
+                  key={block.id ?? index}
+                />
               )
             }
           }

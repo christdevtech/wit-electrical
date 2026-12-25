@@ -19,11 +19,12 @@ export const Select: React.FC<
   SelectField & {
     control: Control
     errors: Partial<FieldErrorsImpl>
+    fieldId?: string
   }
-> = ({ name, control, errors, label, options, required, width, defaultValue }) => {
+> = ({ name, fieldId = name, control, errors, label, options, required, width, defaultValue }) => {
   return (
     <Width width={width}>
-      <Label htmlFor={name}>
+      <Label htmlFor={fieldId}>
         {label}
         {required && (
           <span className="required">
@@ -40,7 +41,7 @@ export const Select: React.FC<
 
           return (
             <SelectComponent onValueChange={(val) => onChange(val)} value={controlledValue?.value}>
-              <SelectTrigger className="w-full" id={name}>
+              <SelectTrigger className="w-full" id={fieldId} aria-invalid={Boolean(errors[name])} aria-describedby={errors[name] ? fieldId + "-error" : undefined}>
                 <SelectValue placeholder={label} />
               </SelectTrigger>
               <SelectContent>
@@ -57,7 +58,7 @@ export const Select: React.FC<
         }}
         rules={{ required }}
       />
-      {errors[name] && <Error name={name} />}
+      {errors[name] && <Error name={name} fieldId={fieldId} />}
     </Width>
   )
 }

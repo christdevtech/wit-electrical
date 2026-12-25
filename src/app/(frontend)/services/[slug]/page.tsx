@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
+import type { Service } from '@/payload-types'
 
-import { RelatedServices } from '@/blocks/RelatedServices/Component'
+import { RelatedCollection } from '@/components/CollectionArchive/RelatedCollection'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import { cache } from 'react'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 import RichText from '@/components/RichText'
-
-
 
 import { ServiceHero } from '@/heros/ServiceHero'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -31,29 +32,30 @@ export default async function ServicePage({ params: paramsPromise }: Args) {
 
   if (!service) return <PayloadRedirects url={url} />
 
+  const related = service.relatedServices?.filter(
+    (item): item is Service => typeof item === 'object' && item !== null && item.id !== service.id,
+  ) ?? []
+
   return (
-    <article className="pt-16 pb-16">
+    <main>
       <PageClient />
-
-      {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
-
       {draft && <LivePreviewListener />}
 
-      <ServiceHero service={service} />
-
-      <div className="flex flex-col items-center gap-4 pt-8">
+      <article className="site-detail">
+        <ServiceHero service={service} />
         <div className="container">
-          <RichText className="max-w-[48rem] mx-auto" data={service.content} enableGutter={false} />
-          {service.relatedServices && service.relatedServices.length > 0 && (
-            <RelatedServices
-              className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
-              docs={service.relatedServices.filter((service) => typeof service === 'object')}
-            />
-          )}
+          <div className="site-detail__content">
+            <Link href="/services" className="site-detail__back">
+              <ArrowLeft size={18} aria-hidden="true" /> All services
+            </Link>
+            <RichText className="site-detail__body" data={service.content} enableGutter={false} />
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+
+      <RelatedCollection docs={related} collection="services" />
+    </main>
   )
 }
 

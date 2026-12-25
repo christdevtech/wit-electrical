@@ -1,33 +1,22 @@
 import { cn } from '@/utilities/ui'
-import React from 'react'
-
-import { Card, CardPostData } from '@/components/Card'
+import { Card, type CardPostData } from '@/components/Card'
 
 export type Props = {
   className?: string
   docs: CardPostData[]
   relationTo: 'posts' | 'services'
+  featureSinglePost?: boolean
 }
 
-export const CollectionArchive: React.FC<Props> = (props) => {
-  const { className, docs, relationTo } = props
+export function CollectionArchive({ className, docs, relationTo, featureSinglePost = false }: Props) {
+  const featured = relationTo === 'posts' && featureSinglePost && docs.length === 1
 
   return (
-    <div className={cn('container', className)}>
-      <div>
-        <div className="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-12 gap-y-4 gap-x-4 lg:gap-y-8 lg:gap-x-8 xl:gap-x-8">
-          {docs?.map((result, index) => {
-            if (typeof result === 'object' && result !== null) {
-              return (
-                <div className="col-span-4" key={index}>
-                  <Card className="h-full" doc={result} relationTo={relationTo} showCategories />
-                </div>
-              )
-            }
-
-            return null
-          })}
-        </div>
+    <div className={cn('container site-collection-archive', className)}>
+      <div className={cn('grid gap-4 lg:gap-6', !featured && 'sm:grid-cols-2 lg:grid-cols-3')}>
+        {docs.map((doc, index) => (
+          <Card key={doc.slug || index} doc={doc} relationTo={relationTo} showCategories featured={featured} />
+        ))}
       </div>
     </div>
   )

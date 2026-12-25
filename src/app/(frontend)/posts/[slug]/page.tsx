@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 
-import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
+import { RelatedCollection } from '@/components/CollectionArchive/RelatedCollection'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import { cache } from 'react'
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 import RichText from '@/components/RichText'
 
 import type { Post } from '@/payload-types'
@@ -31,29 +33,30 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   if (!post) return <PayloadRedirects url={url} />
 
+  const related = post.relatedPosts?.filter(
+    (item): item is Post => typeof item === 'object' && item !== null && item.id !== post.id,
+  ) ?? []
+
   return (
-    <article className="pt-16 pb-16">
+    <main>
       <PageClient />
-
-      {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
-
       {draft && <LivePreviewListener />}
 
-      <PostHero post={post} />
-
-      <div className="flex flex-col items-center gap-4 pt-8">
+      <article className="site-detail">
+        <PostHero post={post} />
         <div className="container">
-          <RichText className="max-w-[48rem] mx-auto" data={post.content} enableGutter={false} />
-          {post.relatedPosts && post.relatedPosts.length > 0 && (
-            <RelatedPosts
-              className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
-              docs={post.relatedPosts.filter((post) => typeof post === 'object')}
-            />
-          )}
+          <div className="site-detail__content">
+            <Link href="/posts" className="site-detail__back">
+              <ArrowLeft size={18} aria-hidden="true" /> All articles
+            </Link>
+            <RichText className="site-detail__body" data={post.content} enableGutter={false} />
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+
+      <RelatedCollection collection="posts" docs={related} />
+    </main>
   )
 }
 

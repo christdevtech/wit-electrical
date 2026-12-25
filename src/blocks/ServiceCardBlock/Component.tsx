@@ -75,8 +75,8 @@ export const ServiceCardBlock: React.FC<
     >
       <div className="container">
         {(introTitle || introContent) && (
-          <div className="mb-12 text-center mx-auto max-w-3xl">
-            {introTitle && <h2 className="text-3xl md:text-4xl font-bold mb-4">{introTitle}</h2>}
+          <div className="site-intro">
+            {introTitle && <h2 className="site-title">{introTitle}</h2>}
             {introContent && <RichText data={introContent} enableGutter={false} />}
           </div>
         )}

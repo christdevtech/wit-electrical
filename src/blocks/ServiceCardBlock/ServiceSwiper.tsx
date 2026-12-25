@@ -7,19 +7,20 @@ import type { Swiper as SwiperType } from 'swiper'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import type { Service } from '@/payload-types'
+import type { CardStyle } from '@/components/Card'
 import { ServiceCard } from './ServiceCard'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 type Props = {
   services: Service[]
-  cardStyle: 'standard' | 'sharp' | 'glass'
+  cardStyle: CardStyle
 }
 
 export const ServiceSwiper: React.FC<Props> = ({ services, cardStyle }) => {
   const swiperRef = useRef<SwiperType | null>(null)
 
   return (
-    <div className="relative">
+    <div className="site-service-carousel relative">
       <Swiper
         modules={[Navigation, Pagination, Autoplay]}
         spaceBetween={24}
@@ -28,6 +29,7 @@ export const ServiceSwiper: React.FC<Props> = ({ services, cardStyle }) => {
         autoplay={{
           delay: 5000,
           disableOnInteraction: false,
+          pauseOnMouseEnter: true,
         }}
         loop={services.length > 3}
         breakpoints={{
@@ -41,7 +43,7 @@ export const ServiceSwiper: React.FC<Props> = ({ services, cardStyle }) => {
         onSwiper={(swiper) => {
           swiperRef.current = swiper
         }}
-        className="w-full !pb-12"
+        className="w-full !pb-16"
       >
         {services.map((service, index) => (
           <SwiperSlide key={service.id || index} className="h-auto">
@@ -50,22 +52,18 @@ export const ServiceSwiper: React.FC<Props> = ({ services, cardStyle }) => {
         ))}
       </Swiper>
 
-      {/* Custom Navigation Buttons */}
-      <button
-        onClick={() => swiperRef.current?.slidePrev()}
-        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 w-12 h-12 rounded-full bg-white/20 dark:bg-black/20 backdrop-blur-md border border-white/30 dark:border-white/10 shadow-lg flex items-center justify-center text-foreground hover:bg-white/30 dark:hover:bg-black/30 transition-all duration-300 group"
-        aria-label="Previous slide"
-      >
-        <ChevronLeft className="w-6 h-6 group-hover:scale-110 transition-transform" />
-      </button>
-
-      <button
-        onClick={() => swiperRef.current?.slideNext()}
-        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 w-12 h-12 rounded-full bg-white/20 dark:bg-black/20 backdrop-blur-md border border-white/30 dark:border-white/10 shadow-lg flex items-center justify-center text-foreground hover:bg-white/30 dark:hover:bg-black/30 transition-all duration-300 group"
-        aria-label="Next slide"
-      >
-        <ChevronRight className="w-6 h-6 group-hover:scale-110 transition-transform" />
-      </button>
+      {services.length > 1 && (
+        <div className="site-service-carousel__controls">
+          <button type="button" onClick={() => swiperRef.current?.slidePrev()}
+            className="site-carousel-button" aria-label="Previous service">
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => swiperRef.current?.slideNext()}
+            className="site-carousel-button" aria-label="Next service">
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   )
 }

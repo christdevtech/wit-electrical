@@ -25,6 +25,7 @@ export default async function Page() {
       slug: true,
       categories: true,
       meta: true,
+      heroImage: true,
     },
   })
 
@@ -32,8 +33,7 @@ export default async function Page() {
     <div className="pb-24">
       <PageClient />
       <ArchiveHero type="services" />
-      <div className="mt-16"></div>
-      <CollectionArchive docs={services.docs} relationTo="services" />
+      <CollectionArchive className="mt-12" docs={services.docs} relationTo="services" />
 
       <div className="container">
         {services.totalPages > 1 && services.page && (

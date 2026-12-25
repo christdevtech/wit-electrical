@@ -10,15 +10,19 @@ import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
-import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
 import './globals.css'
+import './design.css'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getCachedGlobal } from '@/utilities/getGlobals'
+import { getWhatsAppLink } from '@/utilities/businessContact'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
+  const footer = await getCachedGlobal('footer', 1)()
+  const whatsapp = getWhatsAppLink(footer.whatsappWidget)
 
   return (
     <html className={cn(GeistSans.variable, GeistMono.variable)} lang="en" suppressHydrationWarning>
@@ -35,10 +39,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }}
           />
 
-          <Header />
+          <Header whatsapp={whatsapp} />
           {children}
-          <Footer />
-          <ThemeSelector />
+          <Footer data={footer} whatsapp={whatsapp} />
         </Providers>
       </body>
     </html>

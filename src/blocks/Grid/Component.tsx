@@ -56,7 +56,7 @@ export const GridBlock: React.FC<Props> = (props) => {
       className={className}
     >
       <div className="container">
-        <div className="py-8 md:py-12">
+        <div className="">
           <div
             className={cn(
               'grid grid-cols-1 sm:grid-cols-2 gap-6',
@@ -86,7 +86,7 @@ export const GridBlock: React.FC<Props> = (props) => {
                   transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1], delay: (i % 4) * 0.05 }}
                 >
                   {item.type === 'card' && (
-                    <div className="dark:border border-border bg-background dark:bg-card p-6 md:p-8 xl:p-12 2xl:p-16 shadow-sm hover:shadow-lg space-y-4 md:space-y-8">
+                    <div className="site-panel site-content-card h-full">
                       {item.cardTitle && (
                         <h3
                           className={cn(
@@ -119,13 +119,13 @@ export const GridBlock: React.FC<Props> = (props) => {
                   )}
 
                   {item.type === 'media' && item.media && (
-                    <div className="rounded-xl overflow-hidden border border-border bg-card">
+                    <div className="site-panel overflow-hidden">
                       <Media resource={item.media} imgClassName="object-cover w-full h-full" />
                     </div>
                   )}
 
                   {item.type === 'slider' && (
-                    <div className="rounded-xl overflow-hidden border border-border bg-card">
+                    <div className="site-panel overflow-hidden">
                       {Array.isArray(item.slides) && item.slides.length > 1 ? (
                         <Swiper
                           modules={[Autoplay, A11y]}

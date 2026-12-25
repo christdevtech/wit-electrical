@@ -1,77 +1,47 @@
-import type { Post, ArchiveBlock as ArchiveBlockProps } from '@/payload-types'
-
+import type { ArchiveBlock as ArchiveBlockProps, Post } from '@/payload-types'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import React from 'react'
-import RichText from '@/components/RichText'
+import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
 
+import RichText from '@/components/RichText'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { BlockWrapper } from '@/components/BlockWrapper'
+import type { CardPostData } from '@/components/Card'
 
-export const ArchiveBlock: React.FC<
-  ArchiveBlockProps & {
-    id?: string
-    className?: string
-    backgroundVariant?: 'color' | 'image'
-    colorTheme?: string | null
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  backgroundImage?: any
-    imageTextColor?: 'white' | 'black' | null
-    blockId?: string | null
-  }
-> = async (props) => {
-  const {
-    id,
-    className,
-    backgroundVariant,
-    colorTheme,
-    backgroundImage,
-    imageTextColor,
-    blockId,
-    categories,
-    introContent,
-    limit: limitFromProps,
-    populateBy,
-    selectedDocs,
-  } = props
+export async function ArchiveBlock({
+  id, className, backgroundVariant, colorTheme, backgroundImage, imageTextColor, blockId,
+  categories, introContent, limit, populateBy, selectedDocs,
+}: ArchiveBlockProps & { className?: string }) {
+  let posts: CardPostData[]
 
-  const limit = limitFromProps || 3
-
-  let posts: Post[] = []
-
-  if (populateBy === 'collection') {
+  if (populateBy === 'selection') {
+    posts = selectedDocs?.map(({ value }) => value).filter(
+      (post): post is Post => post !== null && typeof post === 'object',
+    ) ?? []
+  } else {
     const payload = await getPayload({ config: configPromise })
-
-    const flattenedCategories = categories?.map((category) => {
-      if (typeof category === 'object') return category.id
-      else return category
-    })
-
-    const fetchedPosts = await payload.find({
+    const categoryIds = categories?.map((category) => typeof category === 'object' ? category.id : category)
+    const result = await payload.find({
       collection: 'posts',
       depth: 1,
-      limit,
-      ...(flattenedCategories && flattenedCategories.length > 0
-        ? {
-            where: {
-              categories: {
-                in: flattenedCategories,
-              },
-            },
-          }
-        : {}),
+      limit: limit || 3,
+      sort: ['-publishedAt', '-createdAt'],
+      overrideAccess: false,
+      where: categoryIds?.length ? { categories: { in: categoryIds } } : undefined,
+      select: {
+        title: true,
+        slug: true,
+        categories: true,
+        meta: true,
+        heroImage: true,
+        publishedAt: true,
+      },
     })
-
-    posts = fetchedPosts.docs
-  } else {
-    if (selectedDocs?.length) {
-      const filteredSelectedPosts = selectedDocs.map((post) => {
-        if (typeof post.value === 'object') return post.value
-      }) as Post[]
-
-      posts = filteredSelectedPosts
-    }
+    posts = result.docs
   }
+
+  if (!posts.length) return null
 
   return (
     <BlockWrapper
@@ -82,12 +52,13 @@ export const ArchiveBlock: React.FC<
       blockId={blockId ?? id}
       className={className}
     >
-      {introContent && (
-        <div className="container mb-16">
-          <RichText className="ms-0 max-w-[48rem]" data={introContent} enableGutter={false} />
-        </div>
-      )}
-      <CollectionArchive docs={posts} relationTo="posts" />
+      <div className="container site-related-collection__heading">
+        {introContent ? <RichText className="ms-0 max-w-[48rem]" data={introContent} enableGutter={false} /> : <h2>Articles</h2>}
+        <Link href="/posts" className="site-action site-action--secondary">
+          View all articles <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+      <CollectionArchive docs={posts} relationTo="posts" featureSinglePost />
     </BlockWrapper>
   )
 }

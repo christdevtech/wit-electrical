@@ -7,7 +7,7 @@ export const Width: React.FC<{
 }> = ({ children, className, width }) => {
   return (
     <div
-      className={`px-3 shrink-0 w-full sm:w-[var(--field-width)] ${className || ''}`}
+      className={`site-form__field shrink-0 w-full sm:w-[var(--field-width)] ${className || ''}`}
       style={{ '--field-width': width ? `${width}%` : '100%' } as React.CSSProperties}
     >
       {children}
