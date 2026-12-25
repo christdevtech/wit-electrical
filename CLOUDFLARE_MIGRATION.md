@@ -8,14 +8,18 @@ Scaffold a new Cloudflare application using Payload’s **Quickstart with `creat
 
 ## Fleet progress
 
-Updated **2026-12-25**. **2 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 15 have no completed cutover recorded here. DNS readiness is tracked separately below.
+Updated **2026-12-25**. **4 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 13 have no completed cutover recorded here.
+
+**VPS `178.105.158.232` was decommissioned on 2026-12-25.** All four sites formerly hosted there have completed their cutovers. The former VPS is unavailable for direct rollback. Use the site migration logs for Worker and data recovery procedures. A return to VPS hosting would require a replacement origin restored from retained releases and backups, with current Cloudflare writes reconciled first.
 
 | Site | Status | Production cutover | Verification recorded |
 | --- | --- | --- | --- |
-| `witconsultancy.org` | Complete | 2026-12-24 | Apex Worker route, live CMS sign-in, R2 media, Cron, and VPS fallback. |
-| `witelectrical.com` | Complete | 2026-12-25 | Apex Worker route after DNS onboarding, live public and CMS routes, reachable R2 media, redirects, and scheduled publishing. The log records the approved source-media exceptions. |
+| `witconsultancy.org` | Complete | 2026-12-24 | Apex Worker, migrated CMS sign-in, R2 media, Cron and originless DNS. |
+| `witelectrical.com` | Complete | 2026-12-25 | Apex Worker, public and CMS routes, reachable R2 media, redirects, scheduled publishing and originless DNS. Approved source-media exceptions are recorded in the site log. |
+| `sduinstitute.com` | Complete | 2026-12-25 | Cloudflare DNS, production Worker cutover, scheduled publishing and retirement of temporary migration resources. |
+| `churchpresenter.christdev.com` | Complete | 2026-12-25 | Production Worker and D1, account API checks, recovery copies and scheduled reconciliation. The old origin recorded at cutover is retired. |
 
-Both production cutovers are documented in each project's Cloudflare branch under `docs/migrations/cloudflare-log.md`.
+Each project's Cloudflare branch contains its production cutover record in `docs/migrations/cloudflare-log.md`.
 
 ## Start in this repository
 
@@ -165,7 +169,7 @@ WIT Consultancy is live on Cloudflare. Use these procedures across both VPS flee
 
 ## DNS readiness
 
-Public NS records checked on **2026-12-25** show **seven Cloudflare-managed zones covering 12 Payload sites** and **five externally managed zones covering five sites**. This records authoritative DNS delegation. Confirm the Cloudflare account, zone access, existing hostname records and proxy status during preflight.
+Public NS records checked on **2026-12-25** show **eight Cloudflare-managed zones covering 13 Payload sites** and **four externally managed zones covering four sites**. This records authoritative DNS delegation. Confirm the Cloudflare account, zone access, existing hostname records and proxy status during preflight.
 
 | Authoritative zone | Payload sites in scope | Nameservers observed |
 | --- | --- | --- |
@@ -177,7 +181,7 @@ Public NS records checked on **2026-12-25** show **seven Cloudflare-managed zone
 | `witconsultancy.org` | `witconsultancy.org` | Cloudflare — `cody.ns.cloudflare.com`, `opal.ns.cloudflare.com` |
 | `abigailabamukong.com` | `abigailabamukong.com` | External — `ns1.mbonteh.com`, `ns2.mbonteh.com` |
 | `kinsmenadvocates.com` | `kinsmenadvocates.com` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
-| `sduinstitute.com` | `sduinstitute.com` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
+| `sduinstitute.com` | `sduinstitute.com` | Cloudflare — `lee.ns.cloudflare.com`, `sofia.ns.cloudflare.com` |
 | `smartvisioncm.com` | `smartvisioncm.com` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
 | `wiltshirerefugeenetwork.org` | `wiltshirerefugeenetwork.org` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
 | `witelectrical.com` | `witelectrical.com` | Cloudflare — `cody.ns.cloudflare.com`, `opal.ns.cloudflare.com` |
@@ -190,12 +194,12 @@ Public NS records checked on **2026-12-25** show **seven Cloudflare-managed zone
 
 Use this inventory to define the minimum project checks in the migration log. Confirm the current code, data and dependencies before choosing the port. Use the completed WIT Consultancy migration as a reference. Give transactional sites an individual rehearsal and cutover window. Schedule Campus separately after proving its job history and queue transition.
 
-| VPS | Payload hostname | Required migration checks beyond common content parity |
+| Original VPS | Payload hostname | Required migration checks beyond common content parity |
 | --- | --- | --- |
 | `178.105.158.232` | `witconsultancy.org` | Complete. See the pilot migration log for shared R2 mapping, data and version checks, tested rollback, and performance evidence. |
 | `178.105.158.232` | `witelectrical.com` | Complete. Cloudflare DNS and the apex Worker route are live. See the migration log for data and media checks, approved source-media exceptions, redirects, and rollback evidence. |
-| `178.105.158.232` | `sduinstitute.com` | Preserve program and department relationships, calendars, and legacy media prefixes. Use a mail sink or sandbox to verify SMTP-equivalent delivery and sender identity before sending production form mail. |
-| `178.105.158.232` | `churchpresenter.christdev.com` | Test existing license activation and desktop pairing against the candidate API. Move or replace the reconciler and encrypted backup sidecar. Prove a backup can be restored and only one reconciler is active. |
+| `178.105.158.232` | `sduinstitute.com` | Complete. See the site log for DNS onboarding, academic content and media, scheduled publishing, and Cloudflare recovery. |
+| `178.105.158.232` | `churchpresenter.christdev.com` | Complete. See the site log for licensing, pairing, reconciliation and recovery. The VPS fallback documented at cutover is retired. |
 | `2.28.27.67` | `wiltshirerefugeenetwork.org` | Match the source to the running image, identify the site's shared R2 objects, and compare forms, submissions, pages, posts, and revisions. |
 | `2.28.27.67` | `christdev.com` | Preserve event registrations and Google Calendar connections. Verify OAuth callbacks, access to existing connected accounts, email delivery and webhook handling. |
 | `2.28.27.67` | `emosabamukong.com` | Verify book, teaching, and ministry links. Test that event or training registration creates the expected record and sends the expected confirmation once. |
