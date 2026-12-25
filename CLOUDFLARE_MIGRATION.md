@@ -6,6 +6,17 @@ Use this directive in each Payload CMS repository. Keep the migration record in 
 
 Scaffold a new Cloudflare application using Payload’s **Quickstart with `create-payload-app`** and the official `with-cloudflare-d1` template. The generated app is the base for the Cloudflare branch. Port the existing site into it, preserving the frontend, public URLs, CMS content, admin behavior, access rules, and business workflows. Use D1 for Payload data and R2 for uploads. Keep a deployable VPS release track throughout the migration.
 
+## Fleet progress
+
+Updated **2026-12-25**. **2 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 15 have no completed cutover recorded here. DNS readiness is tracked separately below.
+
+| Site | Status | Production cutover | Verification recorded |
+| --- | --- | --- | --- |
+| `witconsultancy.org` | Complete | 2026-12-24 | Apex Worker route, live CMS sign-in, R2 media, Cron, and VPS fallback. |
+| `witelectrical.com` | Complete | 2026-12-25 | Apex Worker route after DNS onboarding, live public and CMS routes, reachable R2 media, redirects, and scheduled publishing. The log records the approved source-media exceptions. |
+
+Both production cutovers are documented in each project's Cloudflare branch under `docs/migrations/cloudflare-log.md`.
+
 ## Start in this repository
 
 1. Read the repository’s instructions and check its working tree, deployment scripts, lockfile, and recent history. Identify the site from its production hostname and deployment configuration.
@@ -154,7 +165,7 @@ WIT Consultancy is live on Cloudflare. Use these procedures across both VPS flee
 
 ## DNS readiness
 
-Public NS records checked on **2026-12-24** show **six Cloudflare-managed zones covering 11 Payload sites** and **six externally managed zones covering six sites**. This records authoritative DNS delegation. Confirm the Cloudflare account, zone access, existing hostname records and proxy status during preflight.
+Public NS records checked on **2026-12-25** show **seven Cloudflare-managed zones covering 12 Payload sites** and **five externally managed zones covering five sites**. This records authoritative DNS delegation. Confirm the Cloudflare account, zone access, existing hostname records and proxy status during preflight.
 
 | Authoritative zone | Payload sites in scope | Nameservers observed |
 | --- | --- | --- |
@@ -169,7 +180,7 @@ Public NS records checked on **2026-12-24** show **six Cloudflare-managed zones 
 | `sduinstitute.com` | `sduinstitute.com` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
 | `smartvisioncm.com` | `smartvisioncm.com` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
 | `wiltshirerefugeenetwork.org` | `wiltshirerefugeenetwork.org` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
-| `witelectrical.com` | `witelectrical.com` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
+| `witelectrical.com` | `witelectrical.com` | Cloudflare — `cody.ns.cloudflare.com`, `opal.ns.cloudflare.com` |
 
 - **Cloudflare-managed zones.** Inventory the existing record, aliases, and rules for the exact hostname. Verify that the account can attach the Worker and that the target hostname has no conflicting record. Cut over the tested hostname independently. The `christdev.com` zone contains six Payload sites, so changing one host should preserve the routes for its siblings. [Workers Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 - **Externally managed zones.** For the standard Cloudflare Custom Domain path, stage the zone with all current records, including mail, verification and delegated subdomains. Review DNSSEC and registrar DS records as applicable. Move the authoritative nameservers while retaining the VPS destinations and verify website and mail behavior. Schedule the Worker hostname cutover separately. Record the previous nameservers and records. [Cloudflare full DNS setup](https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/)
@@ -181,8 +192,8 @@ Use this inventory to define the minimum project checks in the migration log. Co
 
 | VPS | Payload hostname | Required migration checks beyond common content parity |
 | --- | --- | --- |
-| `178.105.158.232` | `witconsultancy.org` | Completed pilot, live on Cloudflare. See the WIT log for shared R2 mapping, data and version checks, tested rollback, and performance evidence. |
-| `178.105.158.232` | `witelectrical.com` | Map this site's keys in the shared R2 bucket and verify its separate D1 dataset. Compare services, pages, media, and the `www` redirect after the DNS move. |
+| `178.105.158.232` | `witconsultancy.org` | Complete. See the pilot migration log for shared R2 mapping, data and version checks, tested rollback, and performance evidence. |
+| `178.105.158.232` | `witelectrical.com` | Complete. Cloudflare DNS and the apex Worker route are live. See the migration log for data and media checks, approved source-media exceptions, redirects, and rollback evidence. |
 | `178.105.158.232` | `sduinstitute.com` | Preserve program and department relationships, calendars, and legacy media prefixes. Use a mail sink or sandbox to verify SMTP-equivalent delivery and sender identity before sending production form mail. |
 | `178.105.158.232` | `churchpresenter.christdev.com` | Test existing license activation and desktop pairing against the candidate API. Move or replace the reconciler and encrypted backup sidecar. Prove a backup can be restored and only one reconciler is active. |
 | `2.28.27.67` | `wiltshirerefugeenetwork.org` | Match the source to the running image, identify the site's shared R2 objects, and compare forms, submissions, pages, posts, and revisions. |
