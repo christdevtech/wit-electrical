@@ -8,7 +8,7 @@ Scaffold a new Cloudflare application using Payload’s **Quickstart with `creat
 
 ## Fleet progress
 
-Updated **2026-12-25**. **4 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 13 have no completed cutover recorded here.
+Updated **2026-12-25**. **6 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 11 have no completed cutover recorded here.
 
 **VPS `178.105.158.232` was decommissioned on 2026-12-25.** All four sites formerly hosted there have completed their cutovers. The former VPS is unavailable for direct rollback. Use the site migration logs for Worker and data recovery procedures. A return to VPS hosting would require a replacement origin restored from retained releases and backups, with current Cloudflare writes reconciled first.
 
@@ -18,6 +18,8 @@ Updated **2026-12-25**. **4 of 17 sites are live on Cloudflare Workers with Payl
 | `witelectrical.com` | Complete | 2026-12-25 | Apex Worker, public and CMS routes, reachable R2 media, redirects, scheduled publishing and originless DNS. Approved source-media exceptions are recorded in the site log. |
 | `sduinstitute.com` | Complete | 2026-12-25 | Cloudflare DNS, production Worker cutover, scheduled publishing and retirement of temporary migration resources. |
 | `churchpresenter.christdev.com` | Complete | 2026-12-25 | Production Worker and D1, account API checks, recovery copies and scheduled reconciliation. The old origin recorded at cutover is retired. |
+| `wiltshirerefugeenetwork.org` | Complete | 2026-12-25 | Originless Worker routes, migrated CMS sign-in, D1 writes, scheduled publishing and responsive R2 media. |
+| `christdev.com` | Complete | 2026-12-25 | Apex and www cutover, authoritative D1 and owner-confirmed live sign-in. The site log tracks production Calendar Cron monitoring. |
 
 Each project's Cloudflare branch contains its production cutover record in `docs/migrations/cloudflare-log.md`.
 
@@ -169,7 +171,7 @@ WIT Consultancy is live on Cloudflare. Use these procedures across both VPS flee
 
 ## DNS readiness
 
-Public NS records checked on **2026-12-25** show **eight Cloudflare-managed zones covering 13 Payload sites** and **four externally managed zones covering four sites**. This records authoritative DNS delegation. Confirm the Cloudflare account, zone access, existing hostname records and proxy status during preflight.
+Public NS records checked on **2026-12-25** show **nine Cloudflare-managed zones covering 14 Payload sites** and **three externally managed zones covering three sites**. This records authoritative DNS delegation. Confirm the Cloudflare account, zone access, existing hostname records and proxy status during preflight.
 
 | Authoritative zone | Payload sites in scope | Nameservers observed |
 | --- | --- | --- |
@@ -183,7 +185,7 @@ Public NS records checked on **2026-12-25** show **eight Cloudflare-managed zone
 | `kinsmenadvocates.com` | `kinsmenadvocates.com` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
 | `sduinstitute.com` | `sduinstitute.com` | Cloudflare — `lee.ns.cloudflare.com`, `sofia.ns.cloudflare.com` |
 | `smartvisioncm.com` | `smartvisioncm.com` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
-| `wiltshirerefugeenetwork.org` | `wiltshirerefugeenetwork.org` | External — `launch1.spaceship.net`, `launch2.spaceship.net` |
+| `wiltshirerefugeenetwork.org` | `wiltshirerefugeenetwork.org` | Cloudflare — `lee.ns.cloudflare.com`, `sofia.ns.cloudflare.com` |
 | `witelectrical.com` | `witelectrical.com` | Cloudflare — `cody.ns.cloudflare.com`, `opal.ns.cloudflare.com` |
 
 - **Cloudflare-managed zones.** Inventory the existing record, aliases, and rules for the exact hostname. Verify that the account can attach the Worker and that the target hostname has no conflicting record. Cut over the tested hostname independently. The `christdev.com` zone contains six Payload sites, so changing one host should preserve the routes for its siblings. [Workers Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
@@ -200,8 +202,8 @@ Use this inventory to define the minimum project checks in the migration log. Co
 | `178.105.158.232` | `witelectrical.com` | Complete. Cloudflare DNS and the apex Worker route are live. See the migration log for data and media checks, approved source-media exceptions, redirects, and rollback evidence. |
 | `178.105.158.232` | `sduinstitute.com` | Complete. See the site log for DNS onboarding, academic content and media, scheduled publishing, and Cloudflare recovery. |
 | `178.105.158.232` | `churchpresenter.christdev.com` | Complete. See the site log for licensing, pairing, reconciliation and recovery. The VPS fallback documented at cutover is retired. |
-| `2.28.27.67` | `wiltshirerefugeenetwork.org` | Match the source to the running image, identify the site's shared R2 objects, and compare forms, submissions, pages, posts, and revisions. |
-| `2.28.27.67` | `christdev.com` | Preserve event registrations and Google Calendar connections. Verify OAuth callbacks, access to existing connected accounts, email delivery and webhook handling. |
+| `2.28.27.67` | `wiltshirerefugeenetwork.org` | Complete. See the site log for forms, submissions, revision and R2 media reconciliation, scheduled publishing, and recovery. |
+| `2.28.27.67` | `christdev.com` | Complete. See the site log for the live release, event registrations, Google Calendar integration and schedule monitoring, email, and recovery. |
 | `2.28.27.67` | `emosabamukong.com` | Verify book, teaching, and ministry links. Test that event or training registration creates the expected record and sends the expected confirmation once. |
 | `2.28.27.67` | `primetimelawoffice.com` | Verify that existing document-verification links and references still resolve with the correct access rules. Compare public URLs and version history. |
 | `2.28.27.67` | `kinsmenadvocates.com` | Reproduce Caddy’s three legacy `308` redirects, including trailing slash variants, and the media query rewrite. Compare old URLs and cached media behavior on the target. |
