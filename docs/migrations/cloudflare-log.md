@@ -1,5 +1,7 @@
 # WIT Electrical Cloudflare migration log
 
+> **VPS retirement confirmed.** The owner confirmed that VPS `178.105.158.232` was decommissioned on 2026-12-25. Cloudflare remains the production write target. The VPS fallback from the cutover is retired. See the origin-detachment entry below for the retained releases and recovery materials.
+
 - Production hostnames are `witelectrical.com` and `www.witelectrical.com`.
 - Migration branch is `codex/cloudflare-d1` in a separate orphan worktree.
 - VPS `178.105.158.232` serves `wit-electrical:20260909-security` with image digest `sha256:d2b5afd4a6838afb33e48ea31e100846fd90492ce2f786303d519e7dad554382` and release directory `/opt/wit-electrical/releases/20260909-security`. The image has no revision label. The manifest, lockfile, and Payload config match the working copy byte for byte. Full source verification is pending.
