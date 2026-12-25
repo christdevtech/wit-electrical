@@ -80,3 +80,8 @@
 - Published the approved building electrification guide and three companion articles on utility connections, backup power, and electrical handover through Payload. Each article links to the other three and uses an existing live R2 image. Added the Latest articles block after the homepage service block and set `+237681553714` in the editable Footer WhatsApp Widget group.
 - Fixed blank search results by resolving indexed references to published posts and services through Payload access checks. Commit `82b6d159fcac785cdb5f17e160bec5c691aeb7fd` deployed at 07:41:50 UTC as Worker version `cfffa047-8e59-40bf-a8a6-d4713d2d5229`, deployment `6212cc72-6ccf-4274-a238-811b371d18de`.
 - Verified the live homepage, service detail, four article pages and images, exact approved article body, related links, search, sitemap, contact page, WhatsApp link, alias redirect, admin login and anonymous access boundaries. The D1 bookmark before editorial writes was `00000003-00000008-0000514c-9177b11b82cc761f10df56f5d8553101`. The bookmark after publication was `00000003-00000086-0000514c-0f8b66a6380ca9aaf1124c09b6bf1525`.
+
+## Social share images
+
+- On 2026-12-25 at 11:53:08 UTC, deployed commit `f5a3493` as Worker version `d9966a4d-009e-458c-b0df-977225d3f1fa`, deployment `2f716213-7a72-41a6-ae68-4202c0658679`. The homepage SEO image now points to its published hero image. The pre-change D1 bookmark is `00000003-000000b0-0000514c-942575027da37a01151663695b7912fb`.
+- Verified Facebook and WhatsApp crawler HTML for 20 live routes and fetched all 12 share image URLs. The homepage and all four posts have their hero images selected in Payload SEO. Routes without a selected SEO image use the WIT Electrical logo on a white 1200 × 630 canvas.
