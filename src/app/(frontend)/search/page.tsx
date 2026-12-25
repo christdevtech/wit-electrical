@@ -6,7 +6,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 import { Search } from '@/search/Component'
 import PageClient from './page.client'
-import { Card, CardPostData } from '@/components/Card'
+import { Card } from '@/components/Card'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,18 +19,14 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   const { q: query } = await searchParamsPromise
   const payload = await getPayload({ config: configPromise })
 
-  const posts = await payload.find({
+  const results = await payload.find({
     collection: 'search',
-    depth: 1,
+    depth: 0,
     limit: 12,
+    overrideAccess: false,
     select: {
-      title: true,
       doc: true,
-      slug: true,
-      categories: true,
-      meta: true,
     },
-    // pagination: false reduces overhead if you don't need totalDocs
     pagination: false,
     ...(query
       ? {
@@ -62,6 +58,39 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
       : {}),
   })
 
+  const references = results.docs.flatMap(({ doc }) => {
+    if (!doc || !['posts', 'services'].includes(doc.relationTo)) return []
+    const id = typeof doc.value === 'object' ? doc.value.id : doc.value
+    return id ? [{ collection: doc.relationTo, id }] : []
+  })
+  const postIds = references.filter(({ collection }) => collection === 'posts').map(({ id }) => id)
+  const serviceIds = references.filter(({ collection }) => collection === 'services').map(({ id }) => id)
+  const select = {
+    title: true,
+    slug: true,
+    categories: true,
+    meta: true,
+    heroImage: true,
+    publishedAt: true,
+  } as const
+
+  const [posts, services] = await Promise.all([
+    postIds.length ? payload.find({
+      collection: 'posts', where: { id: { in: postIds } }, depth: 1, pagination: false,
+      overrideAccess: false, select,
+    }) : undefined,
+    serviceIds.length ? payload.find({
+      collection: 'services', where: { id: { in: serviceIds } }, depth: 1, pagination: false,
+      overrideAccess: false, select,
+    }) : undefined,
+  ])
+  const postsById = new Map(posts?.docs.map((doc) => [doc.id, doc]))
+  const servicesById = new Map(services?.docs.map((doc) => [doc.id, doc]))
+  const cards = references.flatMap(({ collection, id }) => {
+    const doc = (collection === 'posts' ? postsById : servicesById).get(id)
+    return doc ? [<Card key={collection + ':' + id} doc={doc} relationTo={collection} showCategories />] : []
+  })
+
   return (
     <div className="pt-24 pb-24">
       <PageClient />
@@ -75,21 +104,10 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
         </div>
       </div>
 
-      {posts.totalDocs > 0 ? (
-        <div className="container">
-          <div className="grid grid-cols-4 sm:grid-cols-8 lg:grid-cols-12 gap-y-4 gap-x-4 lg:gap-y-8 lg:gap-x-8 xl:gap-x-8">
-            {posts.docs.map(({ id, doc }) =>
-              doc && typeof doc.value === 'object' && doc.value !== null ? (
-                <div className="col-span-4" key={id}>
-                  <Card
-                    className="h-full"
-                    doc={doc.value as CardPostData}
-                    relationTo={doc.relationTo}
-                    showCategories
-                  />
-                </div>
-              ) : null,
-            )}
+      {cards.length ? (
+        <div className="container site-collection-archive">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {cards}
           </div>
         </div>
       ) : (
