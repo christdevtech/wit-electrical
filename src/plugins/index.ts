@@ -96,14 +96,16 @@ export const plugins: Plugin[] = [
     collections: {
       media: { prefix: 'wit-electrical-media' },
     },
-    bucket: process.env.R2_BUCKET || '',
+    bucket: process.env.R2_BUCKET || 'wit-electrical-production',
     config: {
       credentials: {
         accessKeyId: process.env.R2_ACCESS_KEY_ID || '',
         secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || '',
       },
       region: process.env.R2_REGION || 'auto',
-      endpoint: process.env.R2_ENDPOINT || '',
+      endpoint:
+        process.env.R2_ENDPOINT ||
+        'https://1109864c67844975308f062137838975.r2.cloudflarestorage.com',
     },
   }),
 ]

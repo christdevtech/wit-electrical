@@ -1,4 +1,18 @@
 Website Structure for WIT ELECTRICAL
+
+## Media on a replacement VPS
+
+Payload uses the same production R2 bucket as the Cloudflare Worker. If you reuse a VPS environment file, replace its existing storage settings with these values.
+
+```dotenv
+R2_BUCKET=wit-electrical-production
+R2_ENDPOINT=https://1109864c67844975308f062137838975.r2.cloudflarestorage.com
+R2_REGION=auto
+```
+
+Set `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` on the host using R2 credentials scoped to this bucket. Existing media keys retain the `wit-electrical-media/` prefix. Before changing traffic, reconcile the current D1 content into the MongoDB database used by this branch and verify an existing file through Payload. Transfer write ownership before enabling CMS uploads on the replacement VPS. [R2 S3 credentials](https://developers.cloudflare.com/r2/get-started/s3/)
+
+## Website structure
 Based on the provided document, I've extracted and organized the content relevant to the second website (WIT ELECTRICAL), which appears to be an electrical services company offering installations, maintenance, repairs, and related solutions. The content consists of 9 detailed service articles, each designed to be persuasive, emphasizing safety, reliability, efficiency, and emotional appeal. These are positioned as core service pages.
 The document notes that each article exceeds 1,000 characters and is ready for use. It also mentions potential expansion to blog topics (e.g., "Signs Your Home Needs Rewiring", "How to Save on Electricity Bills"), but no actual content for those is provided in the document. Therefore, I've focused on the available material and suggested a placeholder for a Blog section if expansion is desired.
 I've assigned the content to logical website sections for a typical service-based site:
