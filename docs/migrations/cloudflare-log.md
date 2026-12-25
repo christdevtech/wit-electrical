@@ -5,7 +5,7 @@
 - VPS `178.105.158.232` serves `wit-electrical:20260909-security` with image digest `sha256:d2b5afd4a6838afb33e48ea31e100846fd90492ce2f786303d519e7dad554382` and release directory `/opt/wit-electrical/releases/20260909-security`. The image has no revision label. The manifest, lockfile, and Payload config match the working copy byte for byte. Full source verification is pending.
 - Cloudflare account `1109864c67844975308f062137838975` owns active zone `6fd1d7a5e51666fcb98e48e421c64614`. Authority is `cody.ns.cloudflare.com` and `opal.ns.cloudflare.com`.
 - Proxied A and AAAA records point to `178.105.158.232` and `2a01:4f8:c015:9558::1`. The proxied `www` CNAME points to the apex. Apex returned 200. The alias returned 301 to the apex. Mail uses two Spacemail MX records, an autodiscover SRV record, and TXT records.
-- At initial inventory, production writes ran on the VPS. Production now uses Cloudflare Worker `wit-electrical-cloudflare`, D1 and R2. The VPS still serves reads and is available for rollback.
+- At initial inventory, production writes ran on the VPS. Production now uses Cloudflare Worker `wit-electrical-cloudflare`, D1, R2, and originless DNS. The old VPS release is archived for recovery.
 
 | Phase | Status | Evidence or remaining work |
 | --- | --- | --- |
@@ -92,3 +92,8 @@
 - The owner approved retiring both WIT sites' copies in the old shared `payload-cms` bucket and using the production Cloudflare R2 buckets for any replacement VPS. At approximately 14:56 CET, deleted the 109 Electrical objects (40,344,772 bytes) and 226 Consultancy objects by exact key. All 335 matched their production copies by key, size and ETag before deletion. The 266 other source objects matched the pre-delete inventory.
 - Verified that `wit-electrical-production` still held all 109 objects. The live smoke check passed for 21 public and CMS routes, authorization, the `www` redirect and four media files verified by SHA-256.
 - VPS branch `master` commit `f2da356` defaults Payload's S3 adapter to `wit-electrical-production` in the Cloudflare hosting account. A replacement VPS needs credentials for that bucket and a MongoDB dataset reconciled from current production. The original VPS configuration used the retired media prefix in the old bucket.
+
+## Detaching the VPS origin on 2026-12-25 CET
+
+- Replaced the proxied apex VPS addresses with `192.0.2.0` and `100::`. Cloudflare serves a path- and query-preserving `www` redirect. The apex Worker route and Spacemail MX records passed verification after the change.
+- Verified 21 public and CMS routes, private API protections, four media checksums and an actual one-minute scheduled invocation with originless DNS. The restricted `WIT-VPS-Retirement/20261225-150313` operator folder holds the exact legacy Docker image, protected deployment settings and verified MongoDB and D1 exports. Its production R2 media backup contains all 109 objects.
