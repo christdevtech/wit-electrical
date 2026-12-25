@@ -58,6 +58,39 @@
         }
       ],
       "preview_urls": false
+    },
+    "production": {
+      "images": {
+        "binding": "IMAGES"
+      },
+      "name": "wit-electrical-cloudflare",
+      "vars": {
+        "NEXT_PUBLIC_SERVER_URL": "https://witelectrical.com",
+        "WIT_PRODUCTION": "1"
+      },
+      "observability": {
+        "enabled": true
+      },
+      "d1_databases": [
+        {
+          "database_id": "becdfd34-ffb7-4ab5-8171-9042954ebc35",
+          "database_name": "wit-electrical-production",
+          "binding": "D1"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "bucket_name": "wit-electrical-production",
+          "binding": "R2"
+        }
+      ],
+      "preview_urls": false,
+      "workers_dev": true,
+      "triggers": {
+        "crons": [
+          "* * * * *"
+        ]
+      }
     }
   }
 }
