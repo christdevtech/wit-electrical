@@ -36,10 +36,25 @@ async function main() {
     ...pages.map(({ slug }) => slug === 'home' ? '/' : '/' + slug),
     ...services.map(({ slug }) => '/services/' + slug),
   ])
+  const renderedMedia = new Set<string>()
   for (const path of paths) {
     const response = await get(path)
     assert.equal(response.status, 200, path)
-    await response.body?.cancel()
+    if (path === '/' || path === '/about-us' || path === '/services') {
+      const html = await response.text()
+      let images = 0
+      for (const [, src] of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)) {
+        const url = new URL(src.replaceAll('&amp;', '&'), origin)
+        if (!url.pathname.startsWith('/api/media/file/')) continue
+        assert.equal(url.origin, origin, 'Rendered media origin')
+        assert.equal(url.searchParams.get('prefix'), 'wit-electrical-media', 'Rendered media prefix')
+        renderedMedia.add(url.pathname + url.search)
+        images++
+      }
+      assert.ok(images > 0, path + ' renders direct media URLs')
+    } else {
+      await response.body?.cancel()
+    }
   }
   for (const path of ['/api/users', '/api/form-submissions', '/next/preview']) {
     const response = await get(path)
@@ -53,6 +68,16 @@ async function main() {
   assert.equal(alias.status, 301)
   assert.equal(alias.headers.get('location'), origin + '/services?migration=check')
   await alias.body?.cancel()
+
+  const availableKeys = new Set(report.verified.map(({ key }) => key))
+  for (const path of renderedMedia) {
+    const url = new URL(path, origin)
+    const key = 'wit-electrical-media/' + decodeURIComponent(url.pathname.split('/').at(-1)!)
+    if (!availableKeys.has(key)) continue
+    const response = await get(path)
+    assert.equal(response.status, 200, path)
+    await response.body?.cancel()
+  }
 
   const filenames = report.verified.map((object) => ({
     ...object,
