@@ -86,3 +86,9 @@
 - On 2026-12-25 at 11:53:08 UTC, deployed commit `f5a3493` as Worker version `d9966a4d-009e-458c-b0df-977225d3f1fa`, deployment `2f716213-7a72-41a6-ae68-4202c0658679`. The homepage SEO image now points to its published hero image. The pre-change D1 bookmark is `00000003-000000b0-0000514c-942575027da37a01151663695b7912fb`.
 - Verified Facebook and WhatsApp crawler HTML for 20 live routes and fetched all 12 share image URLs. The homepage and all four posts have their hero images selected in Payload SEO. Routes without a selected SEO image use the WIT Electrical logo on a white 1200 × 630 canvas.
 - Replaced the default `/favicon.ico` with the existing WIT Electrical mark in commit `fa4326a`, deployed as Worker version `10f6cfba-fa3c-4117-980b-cd806c9df768`. Verified that the live favicon matches the built asset and that the direct share-image URL still serves the approved PNG.
+
+## Legacy media cleanup on 2026-12-25 CET
+
+- The owner approved retiring both WIT sites' copies in the old shared `payload-cms` bucket and using the production Cloudflare R2 buckets for any replacement VPS. At approximately 14:56 CET, deleted the 109 Electrical objects (40,344,772 bytes) and 226 Consultancy objects by exact key. All 335 matched their production copies by key, size and ETag before deletion. The 266 other source objects matched the pre-delete inventory.
+- Verified that `wit-electrical-production` still held all 109 objects. The live smoke check passed for 21 public and CMS routes, authorization, the `www` redirect and four media files verified by SHA-256.
+- VPS branch `master` commit `f2da356` defaults Payload's S3 adapter to `wit-electrical-production` in the Cloudflare hosting account. A replacement VPS needs credentials for that bucket and a MongoDB dataset reconciled from current production. The original VPS configuration used the retired media prefix in the old bucket.
