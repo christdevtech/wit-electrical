@@ -5,17 +5,17 @@
 - VPS `178.105.158.232` serves `wit-electrical:20260909-security` with image digest `sha256:d2b5afd4a6838afb33e48ea31e100846fd90492ce2f786303d519e7dad554382` and release directory `/opt/wit-electrical/releases/20260909-security`. The image has no revision label. The manifest, lockfile, and Payload config match the working copy byte for byte. Full source verification is pending.
 - Cloudflare account `1109864c67844975308f062137838975` owns active zone `6fd1d7a5e51666fcb98e48e421c64614`. Authority is `cody.ns.cloudflare.com` and `opal.ns.cloudflare.com`.
 - Proxied A and AAAA records point to `178.105.158.232` and `2a01:4f8:c015:9558::1`. The proxied `www` CNAME points to the apex. Apex returned 200. The alias returned 301 to the apex. Mail uses two Spacemail MX records, an autodiscover SRV record, and TXT records.
-- Production writes are on the VPS. The target account currently has no WIT Electrical Worker, D1 database, or dedicated R2 bucket.
+- At initial inventory, production writes ran on the VPS. Production now uses Cloudflare Worker `wit-electrical-cloudflare`, D1 and R2. The VPS still serves reads and is available for rollback.
 
 | Phase | Status | Evidence or remaining work |
 | --- | --- | --- |
 | Deployed baseline and dependency inventory | in progress | Running VPS image and Cloudflare DNS verified on 2026-12-25. Match deployed source and inventory Atlas and shared R2. |
 | Fresh Quickstart scaffold and smoke test | verified | CLI 3.97.0 and corrected OpenNext scaffold passed the local workerd and R2 smoke test. |
 | Site code port and D1 schema | verified | Port builds, types and import map regenerate, and baseline schema applies to empty workerd D1. |
-| Data and media import rehearsal | in progress | Redacted local restore and R2 byte checks passed. Hosted rehearsal and full backup remain open. |
-| Pre-cutover parity and integration checks | in progress | Local HTTP, authorization, legacy login and media checks passed. Hosted CMS and rollback verification remain open. |
-| Cutover and rollback rehearsal | pending | Verify recovery and reconciliation of writes. |
-| Production cutover and monitoring | pending | Pre-cutover checks must pass. |
+| Data and media import rehearsal | verified | Local and hosted restores passed. The authorized exception is 50 unavailable source URLs. |
+| Pre-cutover parity and integration checks | verified | Owner logged in with an existing account on the protected production candidate. Verified page, media and data parity. |
+| Cutover and rollback rehearsal | verified | Scoped route fallback and isolated D1 and R2 recovery passed. The first cutover also reverted before accepting writes. |
+| Production cutover and monitoring | verified | Live origin, write gate, access controls, redirects and all reachable media verified. |
 
 ## Source baseline and inventory
 
@@ -61,3 +61,14 @@
 - Rehearsed route-only rollback with `witelectrical.com/__wit-cloudflare-cutover-check`. The VPS returned 404, the scoped route reached the Worker and returned 404 with its platform header, and deleting the temporary route restored the VPS response. The apex wildcard route and DNS were outside that rehearsal. Verified preservation and recovery of an isolated D1 probe record and SHA-256 recovery of the R2 sample.
 - Production write ownership is still on the VPS pending the owner's existing-account sign-in test. Freeze the VPS via the scoped Caddy gate, capture a final backup and verify source fingerprints and R2 keys before attaching the apex route. If data changes, repeat import into the gated candidate and recheck before switching. Validate public paths, account access, media and the www redirect before opening the D1 write gate. Record the final D1 recovery bookmark first.
 - Before opening D1 writes, rollback consists of removing only the apex Worker route and reopening the VPS write gate. After accepting production writes, close the D1 gate and preserve the D1 export, Time Travel bookmark and changed R2 objects for reconciliation before reopening the VPS gate. If possible, prefer rolling back the Worker version while keeping D1 and R2 authoritative.
+
+## Live cutover
+
+- The owner signed in on the protected production candidate with their existing Payload account. D1 showed a current session and Payload's automatic credential upgrade. Existing CMS credentials are valid at the live login. Sessions are new on the live hostname.
+- Fixed two rendering issues. The VPS code appended a second query separator to existing media URLs. Its clean URL served the image and the page-generated URL failed. The protected Cloudflare image optimizer also failed while the direct R2 original decoded. Port commit `ed38f56` preserves the media prefix and serves Payload's existing responsive R2 variants with the original as fallback. The browser decoded all six R2-backed images on the live About Us page.
+- Released Worker version `7fd21718-2d99-4411-afaa-25e3d0448ae7` as deployment `418ca7d5-9874-48c9-ba6b-320b95083a5e`. The first cutover passed the public checks and reverted before Cloudflare accepted writes when the bookmark result was parsed incorrectly. Restored VPS routing and writes, corrected parsing, and repeated the freeze and source checks.
+- Validated and enabled the scoped VPS Caddy write freeze. The direct VPS returned 200 for reads and 503 for the login write probe. Final private MongoDB backup `production-final-20261225T063158198Z.ejson` was captured at `2026-12-25T06:32:25.779Z` with SHA-256 `2eece4aec37b6d360edc9960664a79a7b50c8008f57cb55ad63837c7393bb624`. The source fingerprints and R2 object inventory matched the loaded candidate after writes were frozen.
+- Attached apex Worker route `4cfaaf8c0d654f85b1bd6ea8d1ae7327` for `witelectrical.com/*`. Verified the original DNS destinations and path-preserving `www` 301. Checked 21 live public and CMS paths, public access controls and representative media with both write gates closed. Rechecked the final VPS fingerprint after routing changed.
+- Opened the Cloudflare D1 write gate at `2026-12-25T06:33:15.122Z`. The pre-write Time Travel bookmark is `00000003-00000006-0000514c-90bb2e6bf929dd3c55b8c084c6fae7fd`. Confirmed the live login POST reached the application and returned its expected validation response when given an empty body. Verified the existing form workflow with an isolated submission, and confirmed the production publishing schedule and empty job queue.
+- After activation, checked the 21 live routes again and verified SHA-256 and Content-Type for all 109 reachable media files as served by the live site. The 50 source URLs approved as unavailable remain outside the copy. The VPS remains write-frozen and its direct read check returned HTTP 200. The protected production candidate remains available for operations.
+- Retired and verified removal of the isolated rehearsal Worker, D1 database, R2 sample and bucket, and Access app. Production bindings were verified before cleanup. The production route is recorded in Wrangler so future deployments preserve it.

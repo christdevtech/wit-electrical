@@ -31,34 +31,6 @@
     }
   ],
   "env": {
-    "rehearsal": {
-      "workers_dev": true,
-      "d1_databases": [
-        {
-          "database_name": "wit-electrical-rehearsal",
-          "database_id": "8d45713a-25a7-4fc0-8eba-a709e0758e5d",
-          "binding": "D1"
-        }
-      ],
-      "vars": {
-        "WIT_REHEARSAL": "1",
-        "NEXT_PUBLIC_SERVER_URL": "https://wit-electrical-rehearsal.wit-link-worker.workers.dev"
-      },
-      "images": {
-        "binding": "IMAGES"
-      },
-      "observability": {
-        "enabled": true
-      },
-      "name": "wit-electrical-rehearsal",
-      "r2_buckets": [
-        {
-          "binding": "R2",
-          "bucket_name": "wit-electrical-rehearsal"
-        }
-      ],
-      "preview_urls": false
-    },
     "production": {
       "images": {
         "binding": "IMAGES"
@@ -90,7 +62,13 @@
         "crons": [
           "* * * * *"
         ]
-      }
+      },
+      "routes": [
+        {
+          "zone_id": "6fd1d7a5e51666fcb98e48e421c64614",
+          "pattern": "witelectrical.com/*"
+        }
+      ]
     }
   }
 }
