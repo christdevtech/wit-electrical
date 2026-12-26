@@ -8,7 +8,7 @@ Scaffold a new Cloudflare application using Payload’s **Quickstart with `creat
 
 ## Fleet progress
 
-Updated **2026-12-26**. **7 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 10 have no completed cutover recorded here.
+Updated **2026-12-26**. **8 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 9 have no completed cutover recorded here.
 
 **VPS `178.105.158.232` was decommissioned on 2026-12-25.** All four sites formerly hosted there have completed their cutovers. The former VPS is unavailable for direct rollback. Use the site migration logs for Worker and data recovery procedures. A return to VPS hosting would require a replacement origin restored from retained releases and backups, with current Cloudflare writes reconciled first.
 
@@ -21,6 +21,7 @@ Updated **2026-12-26**. **7 of 17 sites are live on Cloudflare Workers with Payl
 | `wiltshirerefugeenetwork.org` | Complete | 2026-12-25 | Originless Worker routes, migrated CMS sign-in, D1 writes, scheduled publishing and responsive R2 media. |
 | `christdev.com` | Complete | 2026-12-25 | Apex and www cutover, authoritative D1 and owner-confirmed live sign-in. The site log tracks production Calendar Cron monitoring. |
 | `emosabamukong.com` | Complete | 2026-12-26 | DNS moved to the Workers Paid account. Apex and www routes, D1 writes, live CMS sign-in, R2 media and production Cron verified. |
+| `primetimelawoffice.com` | Complete | 2026-12-26 | Apex and www Worker routes, existing admin sign-in on the protected candidate, authoritative D1, all 12 document verification links, R2 media and production Cron. |
 
 Each project's Cloudflare branch contains its production cutover record in `docs/migrations/cloudflare-log.md`.
 
@@ -206,7 +207,7 @@ Use this inventory to define the minimum project checks in the migration log. Co
 | `2.28.27.67` | `wiltshirerefugeenetwork.org` | Complete. See the site log for forms, submissions, revision and R2 media reconciliation, scheduled publishing, and recovery. |
 | `2.28.27.67` | `christdev.com` | Complete. See the site log for the live release, event registrations, Google Calendar integration and schedule monitoring, email, and recovery. |
 | `2.28.27.67` | `emosabamukong.com` | Complete. See the site log for the paid-account DNS and R2 move, registration rehearsal, production sign-in, scheduled publishing, and media recovery. |
-| `2.28.27.67` | `primetimelawoffice.com` | Verify that existing document-verification links and references still resolve with the correct access rules. Compare public URLs and version history. |
+| `2.28.27.67` | `primetimelawoffice.com` | Complete. The site log records the 12 verified document links, all migrated CMS revisions, contact form validation, scheduled publishing, and the write-gated VPS fallback. |
 | `2.28.27.67` | `kinsmenadvocates.com` | Reproduce Caddy’s three legacy `308` redirects, including trailing slash variants, and the media query rewrite. Compare old URLs and cached media behavior on the target. |
 | `2.28.27.67` | `abigailabamukong.com` | Verify import counts and permissions for private form submissions, counselor notes, and questionnaires. Test booking availability, confirmed payments, and registration after porting direct MongoDB operations. |
 | `2.28.27.67` | `proemail.christdev.com` | Preserve customer, order, license, and activation identifiers used by clients. Run reminder and reconciliation checks against test data. Prove duplicate payment webhooks neither issue duplicate licenses nor resend reminders. |
