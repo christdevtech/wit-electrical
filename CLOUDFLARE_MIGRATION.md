@@ -8,7 +8,7 @@ Scaffold a new Cloudflare application using Payload’s **Quickstart with `creat
 
 ## Fleet progress
 
-Updated **2026-12-25**. **6 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 11 have no completed cutover recorded here.
+Updated **2026-12-26**. **7 of 17 sites are live on Cloudflare Workers with Payload D1.** The other 10 have no completed cutover recorded here.
 
 **VPS `178.105.158.232` was decommissioned on 2026-12-25.** All four sites formerly hosted there have completed their cutovers. The former VPS is unavailable for direct rollback. Use the site migration logs for Worker and data recovery procedures. A return to VPS hosting would require a replacement origin restored from retained releases and backups, with current Cloudflare writes reconciled first.
 
@@ -20,6 +20,7 @@ Updated **2026-12-25**. **6 of 17 sites are live on Cloudflare Workers with Payl
 | `churchpresenter.christdev.com` | Complete | 2026-12-25 | Production Worker and D1, account API checks, recovery copies and scheduled reconciliation. The old origin recorded at cutover is retired. |
 | `wiltshirerefugeenetwork.org` | Complete | 2026-12-25 | Originless Worker routes, migrated CMS sign-in, D1 writes, scheduled publishing and responsive R2 media. |
 | `christdev.com` | Complete | 2026-12-25 | Apex and www cutover, authoritative D1 and owner-confirmed live sign-in. The site log tracks production Calendar Cron monitoring. |
+| `emosabamukong.com` | Complete | 2026-12-26 | DNS moved to the Workers Paid account. Apex and www routes, D1 writes, live CMS sign-in, R2 media and production Cron verified. |
 
 Each project's Cloudflare branch contains its production cutover record in `docs/migrations/cloudflare-log.md`.
 
@@ -171,12 +172,12 @@ WIT Consultancy is live on Cloudflare. Use these procedures across both VPS flee
 
 ## DNS readiness
 
-Public NS records checked on **2026-12-25** show **nine Cloudflare-managed zones covering 14 Payload sites** and **three externally managed zones covering three sites**. This records authoritative DNS delegation. Confirm the Cloudflare account, zone access, existing hostname records and proxy status during preflight.
+Public NS records checked on **2026-12-26** show **nine Cloudflare-managed zones covering 14 Payload sites** and **three externally managed zones covering three sites**. This records authoritative DNS delegation. Confirm the Cloudflare account, zone access, existing hostname records and proxy status during preflight.
 
 | Authoritative zone | Payload sites in scope | Nameservers observed |
 | --- | --- | --- |
 | `christdev.com` | `christdev.com`, `academy.christdev.com`, `campus.christdev.com`, `churchpresenter.christdev.com`, `connectflow.christdev.com`, `proemail.christdev.com` | Cloudflare — `lee.ns.cloudflare.com`, `sofia.ns.cloudflare.com` |
-| `emosabamukong.com` | `emosabamukong.com` | Cloudflare — `chuck.ns.cloudflare.com`, `serena.ns.cloudflare.com` |
+| `emosabamukong.com` | `emosabamukong.com` | Cloudflare — `lee.ns.cloudflare.com`, `sofia.ns.cloudflare.com` |
 | `marketplacecm.com` | `marketplacecm.com` | Cloudflare — `lee.ns.cloudflare.com`, `sofia.ns.cloudflare.com` |
 | `primetimelawoffice.com` | `primetimelawoffice.com` | Cloudflare — `lee.ns.cloudflare.com`, `sofia.ns.cloudflare.com` |
 | `skillup.cm` | `skillup.cm` | Cloudflare — `collins.ns.cloudflare.com`, `matias.ns.cloudflare.com` |
@@ -204,7 +205,7 @@ Use this inventory to define the minimum project checks in the migration log. Co
 | `178.105.158.232` | `churchpresenter.christdev.com` | Complete. See the site log for licensing, pairing, reconciliation and recovery. The VPS fallback documented at cutover is retired. |
 | `2.28.27.67` | `wiltshirerefugeenetwork.org` | Complete. See the site log for forms, submissions, revision and R2 media reconciliation, scheduled publishing, and recovery. |
 | `2.28.27.67` | `christdev.com` | Complete. See the site log for the live release, event registrations, Google Calendar integration and schedule monitoring, email, and recovery. |
-| `2.28.27.67` | `emosabamukong.com` | Verify book, teaching, and ministry links. Test that event or training registration creates the expected record and sends the expected confirmation once. |
+| `2.28.27.67` | `emosabamukong.com` | Complete. See the site log for the paid-account DNS and R2 move, registration rehearsal, production sign-in, scheduled publishing, and media recovery. |
 | `2.28.27.67` | `primetimelawoffice.com` | Verify that existing document-verification links and references still resolve with the correct access rules. Compare public URLs and version history. |
 | `2.28.27.67` | `kinsmenadvocates.com` | Reproduce Caddy’s three legacy `308` redirects, including trailing slash variants, and the media query rewrite. Compare old URLs and cached media behavior on the target. |
 | `2.28.27.67` | `abigailabamukong.com` | Verify import counts and permissions for private form submissions, counselor notes, and questionnaires. Test booking availability, confirmed payments, and registration after porting direct MongoDB operations. |
