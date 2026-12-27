@@ -101,6 +101,7 @@ During a production transition, designate one authoritative write target and one
 | Site code port and D1 schema | pending | |
 | Data and media import rehearsal | pending | |
 | Pre-cutover parity and integration checks | pending | |
+| Public HTML cache, publish invalidation, and mobile performance | pending | |
 | Cutover and rollback rehearsal | pending | |
 | Production cutover and monitoring | pending | |
 
@@ -126,6 +127,7 @@ For each rehearsal and cutover, capture source snapshot time or change watermark
 - [ ] Replace MongoDB-specific code paths with equivalent behavior supported by the target adapter or a service selected for that dependency. Test concurrent numbering, locks, idempotency, and other behaviors that rely on MongoDB semantics.
 - [ ] Test the packaged Worker with `workerd` and verify the deployed release over the protected `workers.dev` URL. Test admin login and read behavior against the destination. Exercise editing, publishing, uploads, and side-effecting flows using isolated test data and bindings. Check Worker limits and D1 table width, row size, parameter counts, query performance, and database size using the migrated dataset.
 - [ ] Assign an owner for each job schedule, webhook, queue, and sidecar. Check that a retry or overlapping job cannot duplicate a payment, email, payout, or other side effect.
+- [ ] Implement the [Payload performance release standard](#payload-performance-release-standard) on the Cloudflare branch. Record the anonymous cache allowlist, the publish invalidation path, the public media configuration and the mobile baseline.
 
 ### 3. Rehearse live-data migration
 
@@ -140,6 +142,7 @@ For each rehearsal and cutover, capture source snapshot time or change watermark
 - [ ] Record the exact Cloudflare and VPS release refs, affected DNS records, backups, D1 Time Travel bookmark where applicable, public/private smoke tests, rollback procedure, and how to reconcile any writes accepted after cutover. Rehearse recovery with isolated data and verify the deployed release at its protected URL. Keep the VPS authoritative, with Cloudflare public writes, real webhook deliveries, and job processing disabled during verification. Confirm the production migration request covers the write freeze and routing changes.
 - [ ] During the cutover window, pause source writes and relevant job processors, take the final recovery point, run the final transfer, and validate the result. Attach the planned hostnames to the verified release. Check routing, TLS, canonical URLs, cookie behavior, redirects, and any hostname-dependent OAuth or webhook configuration. Enable Cloudflare writes and the designated job processors after those checks pass.
 - [ ] Check real production login, publishing, serving uploads, and applicable transaction or webhook flows. Monitor application errors, queue backlog, and business reconciliation. Keep the VPS release and recovery materials available through the agreed rollback window.
+- [ ] Verify publish invalidation with isolated data before cutover. After deployment, verify cache hits and bypasses, repeat the mobile tests and record the cold and warm results in the migration log.
 - [ ] Close the migration log with the deployed commit, Worker deployment ID, cutover time, evidence of parity, and any remaining work. Disable unused `workers.dev` and version URLs after cutover or retain Access protection if needed for operations. Record temporary environment cleanup. Document how both platform releases are built and when production can safely switch between them.
 
 ## Procedures verified in the WIT Consultancy pilot
@@ -169,8 +172,30 @@ WIT Consultancy is live on Cloudflare. Use these procedures across both VPS flee
 - **Compare like for like.** Measure the VPS and Cloudflare using the same browser, device, throttling and audience region. Repeat representative public and authenticated flows. Separate first and repeat visits and record edge cache hits and misses. Capture TTFB, FCP, LCP and CLS, the LCP element, image sizes, compression and cache headers.
 - **Serve responsive public media from a dedicated hostname.** Use `media.<site-domain>` attached to a dedicated public R2 bucket. A dedicated media Worker may retain an existing hostname or an access boundary. Serve CMS images directly from that hostname with the saved, same-aspect-ratio variants in `srcset`, a suitable `sizes` value, and a version key derived from the CMS update time. Preload only the primary above-the-fold image. Skip a redundant Next.js image transform when the stored variants already provide a good fit. Preserve existing Payload media URLs, download behavior, and the original-file fallback. Keep unrelated objects and private files in protected storage. Before release, verify TLS, real browser-selected widths and bytes, the legacy URLs and a representative cache hit. Keep the public file prefix and media hostname in the site migration log. [Public R2 buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/#custom-domains)
 - **Measure request and render changes independently.** Reuse per-request CMS reads, parallelize independent queries, and render above-the-fold content visibly in the initial HTML. When relevant, check paint with JavaScript disabled, theme behavior, compression, immutable caching for fingerprinted assets and response times from the audience's regions. [Workers placement](https://developers.cloudflare.com/workers/configuration/placement/)
-- **Scope HTML caching to eligible public requests.** Start with a proven anonymous route when measurement justifies caching. Include a release or content revision in the key and verify that publishing invalidates the response. Check that signed-in users, draft previews, query variants and Next.js router requests bypass the public cache. If using D1 revision triggers like WIT, recheck them after schema migrations. [Workers Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/)
 - **Monitor field performance where available.** Use lab checks for regressions and track the real-user 75th percentile for LCP, INP and CLS. Use the recommended thresholds of LCP at or below 2.5 seconds, INP at or below 200 milliseconds, and CLS at or below 0.1. Review cold-response outliers and verify critical workflows after release. [Web Vitals](https://web.dev/articles/vitals)
+
+## Payload performance release standard
+
+Implement this standard on the Cloudflare Quickstart branch during the code port. Apply anonymous HTML caching to eligible public pages and apply the mobile checks to every site. Record any route-level exception, the reason, and the alternative used in the migration log.
+
+### Cache public HTML and invalidate it on publish
+
+- **Allowlist canonical anonymous pages.** Start with the homepage and applicable public listings, such as services or blog. Cache only full HTML GET requests on the canonical host. Bypass the cache for admin, APIs, draft previews, authenticated requests, query strings, Next.js router, prefetch and server-action requests, and range or conditional requests. Bypass requests with cookies unless the only cookies are explicitly approved analytics cookies. Normalize eligible requests to a canonical anonymous request before rendering.
+- **Keep the cache at the edge.** Use the Workers Cache API. Store a successful `200 text/html` response only when it sets no cookies and has no wildcard `Vary` header. Key it by the canonical URL, immutable Worker version and content revision. Use a two-minute edge TTL as a fallback and return `Cache-Control: private, no-store` to clients so each visit checks the current revision. Expose `X-Public-HTML-Cache` with `HIT` or `MISS` on eligible responses. Render through the normal path if the cache or revision read fails. [Workers Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/) · [Worker version metadata binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/)
+- **Advance a shared revision when published output can change.** In the verified D1 implementation, store the revision in the existing `payload_kv` table and read it from the primary. Wire Payload collection change and delete hooks and global change hooks for content, shared settings, redirects and other dependencies of cached pages. Preserve existing hooks. Verify publication, unpublication, deletion and scheduled publication where applicable. With a transactional adapter, make the revision visible with or after the committed edit. Log invalidation failures and verify that old entries expire within the fallback TTL. If the project already uses equivalent D1 revision triggers, verify them after schema migrations. [Payload collection hooks](https://payloadcms.com/docs/hooks/collections) · [Payload global hooks](https://payloadcms.com/docs/hooks/globals)
+
+### Reduce mobile startup work
+
+- Serve the first hero visibly in the initial HTML. Preload that slide only, use responsive WebP variants on the public R2 hostname where measured savings warrant them, and retain working legacy URLs and original-image fallbacks. Keep derivatives tied to the source revision so a new CMS image serves its own variants. Remove a hero blur placeholder if it delays or obscures the measured largest paint. Load later carousel images when selected and verify navigation on mobile.
+- Share CMS reads within a render, including the page and its metadata or settings used by the layout, header and footer. Use stable cache arguments and indexed redirect lookups by source URL. Verify the original redirect targets and status codes.
+- Keep the full icon library in the CMS picker. On the public site, ship the small set of commonly used icons with an on-demand fallback. Defer analytics and nonessential scripts until after initial load where the site's tracking requirements allow. Confirm the first paint and public controls still work.
+
+### Verify the release
+
+- Before switching traffic, warm a page in an isolated copy, publish a visible test edit through authenticated Payload, and confirm the same anonymous URL returns `HIT` before the edit, `MISS` with the new content, then `HIT` with the new content. Test bypasses, admin login, draft previews, redirects, media and carousel navigation. Repeat applicable checks on the production candidate and live host.
+- Run comparable mobile tests before and after deployment. Use at least three fresh browser sessions with the same device, CPU and network profile. Report median time to first byte and largest contentful paint, layout shift, image and JavaScript transfer, and the HTML cache result. Measure a cold response separately from warm cache hits. Record the results, commits, active Worker version, cache allowlist and rollback version in the migration log.
+
+Reference implementations and release evidence are on `codex/public-html-performance`. See Kinsmen Advocates (`66bc6ff`, `b0ee444`) and PrimeTime Law Office (`4472a47`, `9d5a2b7`) for `publicHtmlCache.ts`, the Payload invalidation hooks, regression tests and `docs/migrations/cloudflare-log.md`.
 
 ## DNS readiness
 
