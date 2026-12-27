@@ -1,5 +1,6 @@
 import clsx from 'clsx'
 import React from 'react'
+import { getPublicMediaUrl } from '@/utilities/getPublicMediaUrl'
 
 interface Props {
   className?: string
@@ -24,7 +25,7 @@ export const Logo = (props: Props) => {
       fetchPriority={priority}
       decoding="async"
       className={clsx('max-w-[9.375rem] w-full h-[34px]', className)}
-      src={src || '/logo.svg'}
+      src={getPublicMediaUrl(src) || src || '/logo.svg'}
     />
   )
 }
