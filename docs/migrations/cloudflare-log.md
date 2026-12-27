@@ -99,3 +99,11 @@
 
 - Replaced the proxied apex VPS addresses with `192.0.2.0` and `100::`. Cloudflare serves a path- and query-preserving `www` redirect. The apex Worker route and Spacemail MX records passed verification after the change.
 - Verified 21 public and CMS routes, private API protections, four media checksums and an actual one-minute scheduled invocation with originless DNS. The restricted `WIT-VPS-Retirement/20261225-150313` operator folder holds the exact legacy Docker image, protected deployment settings and verified MongoDB and D1 exports. Its production R2 media backup contains all 109 objects.
+
+## Direct public media
+
+- Production Worker version `86551de4-7358-445f-acc5-8a8860e56925` serves 100% of traffic. Source commit `f2d64de`. The previously active Worker version is `10f6cfba-fa3c-4117-980b-cd806c9df768`.
+- Public Payload images use `media.witelectrical.com` with stored variants in `srcset`. R2 bucket `wit-electrical-production` uses the `wit-electrical-media/` prefix. Existing Payload media URLs are preserved.
+- Live homepage returned HTTP 200 with 18 direct media images and 14 responsive image sets. A sampled smaller variant transferred 2,661 bytes and the larger variant transferred 224,590 bytes. A repeat request reported `HIT`.
+- Chromium decoded responsive images at a 390 px mobile viewport and a 1,440 px desktop viewport. One image selected 600 px on mobile and 1500 px on desktop. 5 sampled legacy Payload media URLs returned an image successfully.
+- Attached the media hostname to the production R2 bucket. Fifty filenames already absent at migration are excluded from automatic direct URLs. Worker bindings, routes and the one-minute schedule passed parity checks.
