@@ -1,3 +1,4 @@
+import { publicHtmlInvalidation } from './plugins/publicHtmlInvalidation'
 import fs from 'node:fs'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
@@ -105,6 +106,7 @@ export default buildConfig({
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, ArchiveHero],
   plugins: [
+    publicHtmlInvalidation,
     ...plugins,
     r2Storage({
       bucket: cloudflare.env.R2,

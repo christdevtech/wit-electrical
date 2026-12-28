@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": "worker.ts",
+  "exports": { "PublishedHtml": { "type": "worker", "cache": { "enabled": true } } },
   "name": "wit-electrical-cloudflare",
   "account_id": "1109864c67844975308f062137838975",
   "workers_dev": false,
@@ -32,6 +33,7 @@
   ],
   "env": {
     "production": {
+      "exports": { "PublishedHtml": { "type": "worker", "cache": { "enabled": true } } },
       "images": {
         "binding": "IMAGES"
       },

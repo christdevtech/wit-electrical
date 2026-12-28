@@ -1,3 +1,6 @@
+import { WorkerEntrypoint } from 'cloudflare:workers'
+import { browserResponse, publicDocument, publishedResponse } from './publicHtmlCache'
+import { flushPublishedChanges, publishedHtmlBinding } from './src/plugins/publicHtmlInvalidation'
 async function getApp() {
   // @ts-ignore OpenNext generates this module at build time.
   return (await import('./.open-next/worker.js')).default
@@ -18,6 +21,28 @@ async function writesEnabled(env: ElectricalEnv) {
   return enabled === 1
 }
 
+async function servePublishedDocument(request: Request, env: ElectricalEnv, ctx: ExecutionContext, origin?: string) {
+  const canonical = publicDocument(request, origin)
+  const binding = ctx.exports ? publishedHtmlBinding(ctx) : undefined
+  if (canonical && binding) return browserResponse(await binding.fetch(canonical))
+  return flushPublishedChanges(ctx, async () => (await getApp()).fetch(request, env, ctx))
+}
+
+export class PublishedHtml extends WorkerEntrypoint<ElectricalEnv> {
+  async fetch(request: Request) {
+    const canonical = publicDocument(request, this.env.NEXT_PUBLIC_SERVER_URL)
+    if (!canonical) return new Response(null, { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
+    return publishedResponse(canonical, await (await getApp()).fetch(canonical, this.env, this.ctx))
+  }
+
+  async purge(tags: string[]) {
+    // The hosted cache is unavailable in local workerd.
+    if (!this.ctx.cache) return
+    const result = await this.ctx.cache.purge({ tags })
+    if (!result.success) throw new Error('Cloudflare rejected the public HTML purge')
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const safe = ['GET', 'HEAD', 'OPTIONS'].includes(request.method)
@@ -33,7 +58,7 @@ export default {
         headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' },
       })
     }
-    const original = await (await getApp()).fetch(request, env, ctx)
+    const original = await servePublishedDocument(request, env, ctx, env.NEXT_PUBLIC_SERVER_URL)
     const response = new Response(original.body, original)
     response.headers.set('X-WIT-Platform', 'cloudflare')
     if (env.WIT_REHEARSAL === '1') response.headers.set('X-Robots-Tag', 'noindex, nofollow')
@@ -43,10 +68,10 @@ export default {
   async scheduled(_event, env, ctx) {
     if (!env.CRON_SECRET || !env.NEXT_PUBLIC_SERVER_URL || !(await writesEnabled(env))) return
     const url = new URL('/api/_wit/run-scheduled-publishing', env.NEXT_PUBLIC_SERVER_URL)
-    const response = await (await getApp()).fetch(new Request(url, {
+    const response = await flushPublishedChanges(ctx, async () => (await getApp()).fetch(new Request(url, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + env.CRON_SECRET },
-    }), env, ctx)
+    }), env, ctx))
     await response.body?.cancel()
     if (response.status !== 204) throw new Error('Scheduled publishing returned ' + response.status)
   },
